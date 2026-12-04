@@ -1,7 +1,43 @@
 name: Build Digital Prayer Time
 
 'on':
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+workflow_dispatch:
+push:
+branches:
+- main
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v3
+
+  - name: Install SDK
+    run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+  - name: Extract project
+    run: |
+      unzip -o DigitalPrayerTime-CloudBuild-v2.zip -d project
+      find project -name settings.gradle
+
+  - name: Build APK
+    run: |
+      DIR=$(dirname "$(find project -name settings.gradle | head -1)")
+      gradle -p "$DIR" assembleDebug
+
+  - name: Save APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: DigitalPrayerTime-APK
+      path: project/**/build/outputs/apk/debug/*.apk
