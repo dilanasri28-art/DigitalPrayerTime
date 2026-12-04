@@ -1,30 +1,42 @@
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+name: Build Digital Prayer Time
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+'on':
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
-  - name: Setup Android SDK
-    uses: android-actions/setup-android@v3
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-  - name: Install SDK
-    run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Extract project
-    run: |
-      unzip -o DigitalPrayerTime-CloudBuild-v2.zip -d project
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Build APK
-    run: |
-      DIR=$(dirname "$(find project -name settings.gradle | head -1)")
-      gradle -p "$DIR" assembleDebug
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-  - name: Save APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: DigitalPrayerTime-APK
-      path: project/**/build/outputs/apk/debug/*.apk
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract project
+        run: |
+          unzip -o DigitalPrayerTime-CloudBuild-v2.zip -d project
+
+      - name: Build APK
+        run: |
+          DIR=$(dirname "$(find project -name settings.gradle | head -1)")
+          gradle -p "$DIR" assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DigitalPrayerTime-APK
+          path: project/**/build/outputs/apk/debug/*.apk
