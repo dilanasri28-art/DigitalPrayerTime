@@ -1,3 +1,4 @@
+
 name: Build Digital Prayer Time
 
 'on':
@@ -23,20 +24,33 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
         run: |
           unzip -o DigitalPrayerTime-CloudBuild-v2.zip -d project
 
+      - name: Locate Gradle project
+        run: |
+          DIR=$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -1)")
+          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          echo "Project found: $DIR"
+
       - name: Build APK
         run: |
-          DIR=$(dirname "$(find project -name settings.gradle | head -1)")
-          gradle -p "$DIR" assembleDebug
+          cd "$PROJECT_DIR"
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            echo "Gradle wrapper tidak ditemukan"
+            exit 1
+          fi
 
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
           name: DigitalPrayerTime-APK
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
