@@ -46,6 +46,15 @@ jobs:
           echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
           echo "Android project directory: $DIR"
 
+      - name: Inspect packaged Android source
+        run: |
+          echo "=== MainActivity.java ==="
+          sed -n '1,280p' project/app/src/main/java/id/digitalprayertime/tv/MainActivity.java
+          echo "=== PrayerCalc.java ==="
+          sed -n '1,280p' project/app/src/main/java/id/digitalprayertime/tv/PrayerCalc.java
+          echo "=== AndroidManifest.xml ==="
+          cat project/app/src/main/AndroidManifest.xml
+
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
