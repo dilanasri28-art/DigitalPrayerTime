@@ -265,21 +265,41 @@ class MainActivity : Activity() {
     private fun sixtySize() =  56f
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN &&
-            (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS)) {
+        if (event.action == KeyEvent.ACTION_DOWN) {
             val menu = floatingMenu
-            if (menu != null) {
-                if (menu.visibility == View.VISIBLE) {
-                    h.removeCallbacks(hideFloatingMenu)
-                    menu.visibility = View.GONE
-                } else {
-                    menu.visibility = View.VISIBLE
-                    (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
-                    h.removeCallbacks(hideFloatingMenu)
-                    h.postDelayed(hideFloatingMenu, 15000)
-                }
+            val remoteNavigationKey = event.keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+                event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                event.keyCode == KeyEvent.KEYCODE_ENTER ||
+                event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+
+            // On TV, the initial dashboard/root can hold focus and make every
+            // on-screen control appear unresponsive. First remote navigation
+            // or OK press opens the menu and transfers focus to its first item.
+            if (remoteNavigationKey && menu != null && menu.visibility != View.VISIBLE) {
+                menu.visibility = View.VISIBLE
+                (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                h.removeCallbacks(hideFloatingMenu)
+                h.postDelayed(hideFloatingMenu, 30000)
+                return true
             }
-            return true
+
+            if (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS) {
+                if (menu != null) {
+                    if (menu.visibility == View.VISIBLE) {
+                        h.removeCallbacks(hideFloatingMenu)
+                        menu.visibility = View.GONE
+                    } else {
+                        menu.visibility = View.VISIBLE
+                        (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                        h.removeCallbacks(hideFloatingMenu)
+                        h.postDelayed(hideFloatingMenu, 30000)
+                    }
+                }
+                return true
+            }
         }
         return super.dispatchKeyEvent(event)
     }
