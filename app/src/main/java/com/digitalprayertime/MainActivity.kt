@@ -563,7 +563,7 @@ class MainActivity : Activity() {
             adhanPlayer?.release()
             val player = MediaPlayer()
             adhanPlayer = player
-            player.setDataSource("https://commons.wikimedia.org/wiki/Special:Redirect/file/Beautiful_adhan.ogg")
+            player.setDataSource("https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg")
             player.setOnPreparedListener { it.setVolume(p.getFloat("adhan_volume", 0.85f), p.getFloat("adhan_volume", 0.85f)); it.start() }
             player.setOnCompletionListener { it.release(); if (adhanPlayer === it) adhanPlayer = null; onFinished?.invoke() }
             player.setOnErrorListener { mp, _, _ -> mp.release(); if (adhanPlayer === mp) adhanPlayer = null; onFinished?.invoke(); true }
