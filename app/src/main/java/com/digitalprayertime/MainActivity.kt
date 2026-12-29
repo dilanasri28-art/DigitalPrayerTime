@@ -484,14 +484,15 @@ class MainActivity : Activity() {
     private fun updateClock() {
         val now = Date()
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
-        date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + " • " + city
+        val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة" else ""
+        date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
         val t = prayerTimes(Calendar.getInstance())
         val names = listOf("SHUBUH", "TERBIT", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
         val ids = listOf(0, 2, 3, 4, 5)
-        val prayers = listOf("SHUBUH", "ZHuhur", "ASHAR", "MAGHRIB", "ISYA")
+        val prayers = listOf("SHUBUH", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         var ix = ids.indexOfFirst { t[it] > n }
         val remain: Double
         if (ix < 0) { ix = 0; remain = 1440.0 - n + t[0] } else remain = t[ids[ix]] - n
