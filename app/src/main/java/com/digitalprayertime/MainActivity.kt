@@ -516,18 +516,24 @@ class MainActivity : Activity() {
                 playAdhan { beginIqomahCountdown(prayerIndex) }
             }
         }
-        val remainingIqomah = iqomahEndMillis - System.currentTimeMillis()
-        if (remainingIqomah > 0L) {
-            val sec = (remainingIqomah / 1000L).toInt()
-            countdown.text = "MENUJU IQOMAH\\n%02d:%02d".format(sec / 60, sec % 60)
-        } else if (iqomahEndMillis > 0L) {
-            countdown.text = "WAKTUNYA\\nIQOMAH"
-        }
         var ix = ids.indexOfFirst { t[it] > n }
         val remain: Double
         if (ix < 0) { ix = 0; remain = 1440.0 - n + t[0] } else remain = t[ids[ix]] - n
         val seconds = (remain * 60).toInt().coerceAtLeast(0)
-        countdown.text = "%s\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        val nowMillis = System.currentTimeMillis()
+        val remainingIqomah = iqomahEndMillis - nowMillis
+        if (remainingIqomah > 0L) {
+            val sec = (remainingIqomah / 1000L).toInt()
+            countdown.text = "MENUJU IQOMAH\\n%02d:%02d".format(sec / 60, sec % 60)
+        } else if (iqomahEndMillis > 0L && nowMillis - iqomahEndMillis < 300_000L) {
+            countdown.text = "WAKTUNYA\\nIQOMAH"
+        } else {
+            if (iqomahEndMillis > 0L) {
+                iqomahEndMillis = 0L
+                p.edit().remove("iqomah_end").apply()
+            }
+            countdown.text = "%s\\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        }
         names.forEachIndexed { index, name ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
