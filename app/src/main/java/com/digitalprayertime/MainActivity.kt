@@ -15,6 +15,9 @@ import android.view.KeyEvent
 import android.widget.FrameLayout
 import android.widget.*
 import android.webkit.WebView
+import fi.iki.elonen.NanoHTTPD
+import java.net.NetworkInterface
+import java.security.SecureRandom
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.*
@@ -32,6 +35,8 @@ class MainActivity : Activity() {
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
     private var floatingMenu: View? = null
+    private var remoteServer: NanoHTTPD? = null
+    private val remotePin by lazy { (100000 + SecureRandom().nextInt(900000)).toString() }
     private val hideFloatingMenu = Runnable { floatingMenu?.visibility = View.GONE }
     private val gold = Color.rgb(224, 183, 82)
     private val cream = Color.rgb(245, 242, 226)
@@ -143,6 +148,7 @@ class MainActivity : Activity() {
         navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
+        navButton("📱  REMOTE HP", "Kendali lokal") { remoteDialog() }
         nav.visibility = View.GONE
         floatingMenu = nav
         root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
@@ -157,6 +163,7 @@ class MainActivity : Activity() {
         setContentView(root)
         root.requestFocus()
         home(); updateClock(); h.post(tick)
+        startRemoteServer()
     }
 
     private fun sixty() =  sixtyFloat()
@@ -189,7 +196,75 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         h.removeCallbacks(tick)
         h.removeCallbacks(hideFloatingMenu)
+        try { remoteServer?.stop() } catch (_: Exception) {}
+        remoteServer = null
         super.onDestroy()
+    }
+
+
+    private fun startRemoteServer() {
+        if (remoteServer != null) return
+        val server = object : NanoHTTPD(8080) {
+            override fun serve(session: IHTTPSession): Response {
+                val pin = session.parameters["pin"]?.firstOrNull().orEmpty()
+                if (session.uri == "/set" && pin == remotePin) {
+                    val newCity = session.parameters["city"]?.firstOrNull()?.take(60)?.trim().orEmpty()
+                    val newLat = session.parameters["lat"]?.firstOrNull()?.toDoubleOrNull()
+                    val newLon = session.parameters["lon"]?.firstOrNull()?.toDoubleOrNull()
+                    if (newLat != null && newLon != null && newLat in -90.0..90.0 && newLon in -180.0..180.0) {
+                        runOnUiThread {
+                            lat = newLat; lon = newLon
+                            city = newCity.ifBlank { "Lokasi pilihan" }
+                            p.edit().putString("lat", "$lat").putString("lon", "$lon").putString("city", city).apply()
+                            updateClock()
+                            detail.text = "Pengaturan lokasi diperbarui dari HP."
+                        }
+                        return newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8",
+                            "<meta name='viewport' content='width=device-width'><h2>Berhasil tersinkron ke Mihrab TV.</h2>")
+                    }
+                    return newFixedLengthResponse(Response.Status.BAD_REQUEST, "text/plain", "Koordinat tidak valid.")
+                }
+                val html = """
+                    <!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1">
+                    <meta charset="utf-8"><title>Mihrab TV Remote</title>
+                    <body style="font:16px Arial;background:#061d20;color:#f5f2e2;padding:22px">
+                    <h2 style="color:#e0b752">MIHRAB TV • REMOTE</h2>
+                    <p>Masukkan PIN yang tampil di televisi. HP dan TV harus memakai Wi-Fi yang sama.</p>
+                    <form action="/set" method="get">
+                    <label>PIN pasangan</label><input name="pin" inputmode="numeric" required maxlength="6" style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Nama lokasi</label><input name="city" value="Lajonga" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Lintang</label><input name="lat" value="-3.9" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Bujur</label><input name="lon" value="119.8" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <button style="padding:14px 22px;background:#e0b752;border:0;border-radius:8px;font-weight:bold">KIRIM KE TV</button></form>
+                    </body></html>
+                """.trimIndent()
+                return newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", html)
+            }
+        }
+        try { server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false); remoteServer = server }
+        catch (_: Exception) { remoteServer = null }
+    }
+
+    private fun remoteDialog() {
+        val ip = try {
+            val interfaces = NetworkInterface.getNetworkInterfaces()
+            var found: String? = null
+            while (interfaces.hasMoreElements() && found == null) {
+                val addresses = interfaces.nextElement().inetAddresses
+                while (addresses.hasMoreElements() && found == null) {
+                    val address = addresses.nextElement()
+                    if (!address.isLoopbackAddress && address.hostAddress?.contains(':') == false) found = address.hostAddress
+                }
+            }
+            found
+        } catch (_: Exception) { null }
+        val message = if (ip == null) {
+            "TV belum terhubung ke jaringan Wi-Fi. Sambungkan TV ke Wi-Fi, lalu buka menu ini lagi."
+        } else {
+            "1. Sambungkan HP dan TV ke Wi-Fi yang sama.\n\n2. Buka browser HP dan ketik:\nhttp://$ip:8080\n\n3. Masukkan PIN pasangan:\n$remotePin\n\nRemote lokal ini mengirim pengaturan lokasi. Kendali melalui internet belum aktif."
+        }
+        AlertDialog.Builder(this).setTitle("KENDALI DARI HP").setMessage(message)
+            .setPositiveButton("TUTUP", null).show()
     }
 
     private fun quranDialog() {
