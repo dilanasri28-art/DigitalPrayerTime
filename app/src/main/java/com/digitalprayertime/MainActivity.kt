@@ -183,37 +183,6 @@ class MainActivity : Activity() {
                 }
                 elevation = 32f
             }
-            fun navButton(title: String, subtitle: String, action: () -> Unit) {
-                val b = Button(this).apply {
-                    text = "$title\\n$subtitle"
-                    textSize = 15f
-                    isAllCaps = false
-                    gravity = Gravity.CENTER
-                    setTextColor(cream)
-                    background = GradientDrawable().apply {
-                        setColor(Color.rgb(5, 42, 55))
-                        cornerRadius = 16f
-                        setStroke(2, Color.rgb(90, 150, 165))
-                    }
-                    isFocusable = true
-                    isFocusableInTouchMode = true
-                    setOnFocusChangeListener { view, focused ->
-                        view.background = GradientDrawable().apply {
-                            setColor(if (focused) gold else Color.rgb(5, 42, 55))
-                            cornerRadius = 16f
-                            setStroke(if (focused) 4 else 2, if (focused) Color.WHITE else Color.rgb(90, 150, 165))
-                        }
-                        setTextColor(if (focused) Color.rgb(3, 27, 30) else cream)
-                        if (focused) h.removeCallbacks(hideFloatingMenu)
-                    }
-                    setOnClickListener {
-                        h.removeCallbacks(hideFloatingMenu)
-                        nav.visibility = View.GONE
-                        action()
-                    }
-                }
-                return@navButton
-            }
             fun addMenuRow(vararg buttons: Pair<String, () -> Unit>) {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
                 buttons.forEach { item ->
