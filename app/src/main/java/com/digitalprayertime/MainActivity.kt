@@ -11,6 +11,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.KeyEvent
+import android.widget.FrameLayout
 import android.widget.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -28,6 +30,8 @@ class MainActivity : Activity() {
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
+    private var floatingMenu: View? = null
+    private val hideFloatingMenu = Runnable { floatingMenu?.visibility = View.GONE }
     private val gold = Color.rgb(224, 183, 82)
     private val cream = Color.rgb(245, 242, 226)
     private val muted = Color.rgb(183, 202, 198)
@@ -41,8 +45,8 @@ class MainActivity : Activity() {
         lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
         city = p.getString("city", "Makassar") ?: "Makassar"
 
-        val root = LinearLayout(this).apply {
-            keepScreenOn = true
+        val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
+        val dashboard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(34, 18, 34, 16)
@@ -63,9 +67,9 @@ class MainActivity : Activity() {
                 setPadding(12, 8, 12, 8)
             }
 
-        root.addView(text("☾  MIHRAB TV • KONTER DIGITAL  ☾", 25f, gold, true),
+        dashboard.addView(text("☾  MIHRAB TV • KONTER DIGITAL  ☾", 25f, gold, true),
             LinearLayout.LayoutParams(-1, 48))
-        root.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
+        dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
             LinearLayout.LayoutParams(-1, 28))
 
         val hero = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -86,7 +90,7 @@ class MainActivity : Activity() {
         quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
         quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
         hero.addView(quote, LinearLayout.LayoutParams(0, 100, 1.1f))
-        root.addView(hero, LinearLayout.LayoutParams(-1, 155))
+        dashboard.addView(hero, LinearLayout.LayoutParams(-1, 155))
 
         val schedule = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
@@ -103,7 +107,7 @@ class MainActivity : Activity() {
         countPanel.addView(countdown)
         countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
         schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
-        root.addView(schedule, LinearLayout.LayoutParams(-1, 0, 1.0f).apply {
+        dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 0, 1.0f).apply {
             setMargins(0, 8, 0, 8)
         })
 
@@ -114,7 +118,11 @@ class MainActivity : Activity() {
                 setTextColor(cream); background = GradientDrawable().apply {
                     setColor(Color.rgb(5, 42, 40)); cornerRadius = 14f; setStroke(2, gold)
                 }
-                isFocusable = true; setOnClickListener { action() }
+                isFocusable = true; setOnClickListener {
+                    h.removeCallbacks(hideFloatingMenu)
+                    action()
+                    nav.visibility = View.GONE
+                }
             }
             nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
         }
@@ -123,13 +131,14 @@ class MainActivity : Activity() {
         navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
-        root.addView(nav, LinearLayout.LayoutParams(-1, 84))
+        dashboard.addView(nav, LinearLayout.LayoutParams(-1, 84))
 
         detailPanel = panel(Color.rgb(3, 27, 30))
         detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
         detailPanel.addView(detail)
-        root.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
+        dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
         setContentView(root)
+        root.requestFocus()
         home(); updateClock(); h.post(tick)
     }
 
@@ -140,7 +149,31 @@ class MainActivity : Activity() {
     private fun sixtyFinal() =   sixtySize()
     private fun sixtySize() =  56f
 
-    override fun onDestroy() { h.removeCallbacks(tick); super.onDestroy() }
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            (event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_SETTINGS)) {
+            val menu = floatingMenu
+            if (menu != null) {
+                if (menu.visibility == View.VISIBLE) {
+                    h.removeCallbacks(hideFloatingMenu)
+                    menu.visibility = View.GONE
+                } else {
+                    menu.visibility = View.VISIBLE
+                    menu.requestFocus()
+                    h.removeCallbacks(hideFloatingMenu)
+                    h.postDelayed(hideFloatingMenu, 15000)
+                }
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onDestroy() {
+        h.removeCallbacks(tick)
+        h.removeCallbacks(hideFloatingMenu)
+        super.onDestroy()
+    }
 
     private fun home() {
         detail.text = "Jadwal shalat merupakan perkiraan hisab dari koordinat dan tanggal perangkat. Silakan cocokkan dengan jadwal resmi Kementerian Agama setempat."
