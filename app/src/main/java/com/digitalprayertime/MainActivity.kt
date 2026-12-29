@@ -3,6 +3,8 @@ package com.digitalprayertime
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
@@ -13,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.KeyEvent
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.*
 import android.webkit.WebView
 import fi.iki.elonen.NanoHTTPD
@@ -34,6 +37,7 @@ class MainActivity : Activity() {
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
+    private lateinit var wallpaper: ImageView
     private var floatingMenu: View? = null
     private var remoteServer: NanoHTTPD? = null
     private val remotePin by lazy { (100000 + SecureRandom().nextInt(900000)).toString() }
@@ -52,6 +56,12 @@ class MainActivity : Activity() {
         city = p.getString("city", "Makassar") ?: "Makassar"
 
         val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
+        wallpaper = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(Color.rgb(3, 27, 30))
+            val saved = p.getString("wallpaper_uri", null)
+            if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) {} }
+        }
         val dashboard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -148,9 +158,11 @@ class MainActivity : Activity() {
         navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
+        navButton("🖼  WALLPAPER", "Pilih foto latar") { wallpaperDialog() }
         navButton("📱  REMOTE HP", "Kendali lokal") { remoteDialog() }
         nav.visibility = View.GONE
         floatingMenu = nav
+        root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
         root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
         root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             setMargins(24, 0, 24, 18)
@@ -265,6 +277,42 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this).setTitle("KENDALI DARI HP").setMessage(message)
             .setPositiveButton("TUTUP", null).show()
+    }
+
+    private fun wallpaperDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("WALLPAPER MIHRAB TV")
+            .setMessage("Pilih foto dari penyimpanan TV untuk dijadikan latar. Foto akan tetap tersimpan saat aplikasi dibuka kembali.")
+            .setPositiveButton("PILIH FOTO") { _, _ ->
+                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                }
+                startActivityForResult(pick, 7101)
+            }
+            .setNeutralButton("HAPUS WALLPAPER") { _, _ ->
+                p.edit().remove("wallpaper_uri").apply()
+                wallpaper.setImageDrawable(null)
+                wallpaper.setBackgroundColor(Color.rgb(3, 27, 30))
+            }
+            .setNegativeButton("TUTUP", null)
+            .show()
+    }
+
+    @Deprecated("Use document picker result to persist the selected wallpaper URI")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7101 && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                wallpaper.setImageURI(uri)
+                p.edit().putString("wallpaper_uri", uri.toString()).apply()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Foto tidak dapat dibuka. Pilih foto lain.", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun quranDialog() {
