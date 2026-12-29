@@ -67,6 +67,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setBackgroundColor(Color.rgb(3, 27, 30))
             val saved = p.getString("wallpaper_uri", null)
+            visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.VISIBLE else View.GONE
             if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) {} }
         }
         videoWallpaper = TextureView(this).apply {
