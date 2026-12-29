@@ -233,7 +233,6 @@ class MainActivity : Activity() {
         setContentView(root)
         root.requestFocus()
         home(); updateClock(); h.post(tick)
-        startRemoteServer()
     }
 
     private fun sixty() =  sixtyFloat()
@@ -332,6 +331,7 @@ class MainActivity : Activity() {
     }
 
     private fun remoteDialog() {
+        startRemoteServer()
         val ip = try {
             val interfaces = NetworkInterface.getNetworkInterfaces()
             var found: String? = null
