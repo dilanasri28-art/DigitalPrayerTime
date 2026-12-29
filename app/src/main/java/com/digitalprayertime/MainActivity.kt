@@ -144,7 +144,7 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
             }
-            setPadding(12, 12, 12, 12)
+            setPadding(5, 5, 5, 5)
         }
         prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         schedule.addView(prayerRow, LinearLayout.LayoutParams(0, -1, 2.2f))
@@ -154,8 +154,8 @@ class MainActivity : Activity() {
         countPanel.addView(countdown)
         countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
         schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
-        dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 0, 1.0f).apply {
-            setMargins(0, 8, 0, 8)
+        dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 154).apply {
+            setMargins(0, 5, 0, 5)
         })
 
         val nav = LinearLayout(this).apply {
@@ -512,23 +512,23 @@ class MainActivity : Activity() {
                     setColor(if (index == ids[ix]) Color.rgb(9, 77, 48) else Color.rgb(4, 25, 29))
                     cornerRadius = 14f; setStroke(2, if (index == ids[ix]) gold else Color.rgb(87, 112, 103))
                 }
-                setPadding(4, 12, 4, 12)
+                setPadding(2, 5, 2, 5)
             }
             val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
-            card.addView(TextView(this).apply { text = symbol; textSize = 27f; gravity = Gravity.CENTER; setTextColor(gold) })
+            card.addView(TextView(this).apply { text = symbol; textSize = 17f; gravity = Gravity.CENTER; setTextColor(gold) })
             val arabicPrayer = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
             card.addView(TextView(this).apply {
-                text = arabicPrayer; textSize = 17f; gravity = Gravity.CENTER
+                text = arabicPrayer; textSize = 12f; gravity = Gravity.CENTER
                 setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             })
             card.addView(TextView(this).apply {
-                text = name; textSize = 11f; gravity = Gravity.CENTER
+                text = name; textSize = 9f; gravity = Gravity.CENTER
                 setTextColor(cream); setTypeface(null, Typeface.BOLD)
             })
-            card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 21f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
+            card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
             card.addView(TextView(this).apply {
                 text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
-                textSize = 10f; gravity = Gravity.CENTER; setTextColor(gold)
+                textSize = 8f; gravity = Gravity.CENTER; setTextColor(gold)
             })
             prayerRow.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(4, 2, 4, 2) })
         }
