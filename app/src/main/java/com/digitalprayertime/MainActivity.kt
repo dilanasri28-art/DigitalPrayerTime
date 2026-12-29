@@ -45,8 +45,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(34, 18, 34, 16)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(4, 19, 30), Color.rgb(5, 48, 43), Color.rgb(3, 17, 27)))
+            background = null
         }
         fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
             TextView(this).apply {
