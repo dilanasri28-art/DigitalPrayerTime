@@ -45,8 +45,9 @@ class MainActivity : Activity() {
     private lateinit var videoWallpaper: TextureView
     private var wallpaperPlayer: MediaPlayer? = null
     private var adhanPlayer: MediaPlayer? = null
-    private var iqomahEndMillis: Long = p.getLong("iqomah_end", 0L)
-    private var iqomahDurationMinutes: Int = p.getInt("iqomah_minutes", 10)
+    // SharedPreferences must not be accessed while Activity fields are being initialized.
+    private var iqomahEndMillis: Long = 0L
+    private var iqomahDurationMinutes: Int = 10
     private var wallpaperSurface: Surface? = null
     private var floatingMenu: View? = null
     private var remoteServer: NanoHTTPD? = null
@@ -62,6 +63,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
+            // Load persisted values only after the Activity has an attached context.
+            iqomahEndMillis = p.getLong("iqomah_end", 0L)
+            iqomahDurationMinutes = p.getInt("iqomah_minutes", 10)
             lat = p.getString("lat", "-5.1477")!!.toDoubleOrNull() ?: -5.1477
             lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
             city = p.getString("city", "Makassar") ?: "Makassar"
