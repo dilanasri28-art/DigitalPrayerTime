@@ -179,7 +179,7 @@ class MainActivity : Activity() {
         navButton("☀  DOA", "Doa sehari-hari") { show("DOA HARIAN", doa) }
         navButton("۞  DZIKIR", "Pagi & petang") { show("DZIKIR PAGI & PETANG", dzikir) }
         navButton("📖  AL-QURAN", "Mushaf Madinah") { quranDialog() }
-        navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
+        navButton("▤  HADITS", "Hadits pilihan") { show("HADITS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
         navButton("🖼  WALLPAPER", "Pilih foto latar") { wallpaperDialog() }
@@ -486,12 +486,12 @@ class MainActivity : Activity() {
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + " • " + city
         val t = prayerTimes(Calendar.getInstance())
-        val names = listOf("SUBUH", "TERBIT", "ZUHUR", "ASAR", "MAGRIB", "ISYA")
+        val names = listOf("SHUBUH", "TERBIT", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
         val ids = listOf(0, 2, 3, 4, 5)
-        val prayers = listOf("SUBUH", "ZUHUR", "ASAR", "MAGRIB", "ISYA")
+        val prayers = listOf("SHUBUH", "ZHuhur", "ASHAR", "MAGHRIB", "ISYA")
         var ix = ids.indexOfFirst { t[it] > n }
         val remain: Double
         if (ix < 0) { ix = 0; remain = 1440.0 - n + t[0] } else remain = t[ids[ix]] - n
