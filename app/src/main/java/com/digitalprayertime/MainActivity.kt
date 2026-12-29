@@ -489,6 +489,15 @@ class MainActivity : Activity() {
             }.setNegativeButton("TUTUP", null).show()
     }
 
+    private fun pickAdhan(prayerIndex: Int) {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(pick, 7201 + prayerIndex)
+    }
+
     private fun pickWallpaper(type: String, requestCode: Int) {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -524,10 +533,19 @@ class MainActivity : Activity() {
     @Deprecated("Use document picker result to persist the selected media URI")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK || (requestCode != 7101 && requestCode != 7102)) return
+        if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (requestCode in 7201..7205) {
+                val prayerIndex = requestCode - 7201
+                p.edit().putString("adhan_uri_$prayerIndex", uri.toString()).apply()
+                val prayerName = listOf("Subuh", "Zuhur", "Ashar", "Maghrib", "Isya")[prayerIndex]
+                Toast.makeText(this, "Audio $prayerName berhasil dipilih", Toast.LENGTH_LONG).show()
+                adhanSettingsDialog()
+                return
+            }
+            if (requestCode != 7101 && requestCode != 7102) return
             if (requestCode == 7101) {
                 p.edit().putString("wallpaper_uri", uri.toString()).remove("wallpaper_video_uri").apply()
                 try { wallpaperPlayer?.release() } catch (_: Exception) {}
@@ -630,7 +648,7 @@ class MainActivity : Activity() {
             val key = "adhan_played_${dateKey}_$timeIndex"
             if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
                 p.edit().putBoolean(key, true).apply()
-                playAdhan { beginIqomahCountdown(prayerIndex) }
+                playAdhan(prayerIndex) { beginIqomahCountdown(prayerIndex) }
             }
         }
         var ix = ids.indexOfFirst { t[it] > n }
@@ -681,12 +699,14 @@ class MainActivity : Activity() {
     }
 
 
-    private fun playAdhan(onFinished: (() -> Unit)? = null) {
+    private fun playAdhan(prayerIndex: Int? = null, onFinished: (() -> Unit)? = null) {
         try {
             adhanPlayer?.release()
             val player = MediaPlayer()
             adhanPlayer = player
-            player.setDataSource("https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg")
+            val customUri = prayerIndex?.let { p.getString("adhan_uri_$it", null) }
+            if (!customUri.isNullOrBlank()) player.setDataSource(this, Uri.parse(customUri))
+            else player.setDataSource("https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg")
             player.setOnPreparedListener { it.setVolume(p.getFloat("adhan_volume", 0.85f), p.getFloat("adhan_volume", 0.85f)); it.start() }
             player.setOnCompletionListener { it.release(); if (adhanPlayer === it) adhanPlayer = null; onFinished?.invoke() }
             player.setOnErrorListener { mp, _, _ -> mp.release(); if (adhanPlayer === mp) adhanPlayer = null; onFinished?.invoke(); true }
@@ -734,8 +754,41 @@ class MainActivity : Activity() {
             })
         }
         box.addView(volume)
+        val prayerNames = listOf("SUBUH", "ZUHUR", "ASHAR", "MAGHRIB", "ISYA")
+        prayerNames.forEachIndexed { index, prayerName ->
+            box.addView(TextView(this).apply {
+                text = "Audio $prayerName"
+                textSize = 15f
+                setTextColor(gold)
+                setPadding(0, 10, 0, 3)
+            })
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val choose = Button(this).apply {
+                text = if (p.getString("adhan_uri_$index", null).isNullOrBlank()) "PILIH FILE" else "GANTI FILE"
+                isAllCaps = false
+                setOnClickListener { pickAdhan(index) }
+            }
+            val preview = Button(this).apply {
+                text = "TES"
+                isAllCaps = false
+                setOnClickListener { playAdhan(index) }
+            }
+            val reset = Button(this).apply {
+                text = "BAWAAN"
+                isAllCaps = false
+                setOnClickListener {
+                    p.edit().remove("adhan_uri_$index").apply()
+                    choose.text = "PILIH FILE"
+                    Toast.makeText(this@MainActivity, "Audio $prayerName kembali ke bawaan", Toast.LENGTH_SHORT).show()
+                }
+            }
+            actions.addView(choose, LinearLayout.LayoutParams(0, -2, 1f))
+            actions.addView(preview, LinearLayout.LayoutParams(0, -2, 0.55f))
+            actions.addView(reset, LinearLayout.LayoutParams(0, -2, 0.8f))
+            box.addView(actions)
+        }
         val test = Button(this).apply {
-            text = "TES AUDIO ADZAN"
+            text = "TES AUDIO BAWAAN"
             setOnClickListener { playAdhan() }
         }
         box.addView(test)
