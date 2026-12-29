@@ -176,7 +176,7 @@ class MainActivity : Activity() {
                     menu.visibility = View.GONE
                 } else {
                     menu.visibility = View.VISIBLE
-                    menu.getChildAt(0)?.requestFocus()
+                    (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
                     h.removeCallbacks(hideFloatingMenu)
                     h.postDelayed(hideFloatingMenu, 15000)
                 }
