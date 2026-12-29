@@ -131,7 +131,12 @@ class MainActivity : Activity() {
         navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
-        dashboard.addView(nav, LinearLayout.LayoutParams(-1, 84))
+        nav.visibility = View.GONE
+        floatingMenu = nav
+        root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+        root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            setMargins(24, 0, 24, 18)
+        })
 
         detailPanel = panel(Color.rgb(3, 27, 30))
         detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
