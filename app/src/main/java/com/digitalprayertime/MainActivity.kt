@@ -44,6 +44,9 @@ class MainActivity : Activity() {
     private lateinit var wallpaper: ImageView
     private lateinit var videoWallpaper: TextureView
     private var wallpaperPlayer: MediaPlayer? = null
+    private var adhanPlayer: MediaPlayer? = null
+    private var iqomahEndMillis: Long = p.getLong("iqomah_end", 0L)
+    private var iqomahDurationMinutes: Int = p.getInt("iqomah_minutes", 10)
     private var wallpaperSurface: Surface? = null
     private var floatingMenu: View? = null
     private var remoteServer: NanoHTTPD? = null
@@ -191,6 +194,7 @@ class MainActivity : Activity() {
         navButton("الرئيسية", "BERANDA") { home() }
         navButton("الخلفية", "WALLPAPER") { wallpaperDialog() }
         navButton("تحكم الهاتف", "REMOTE HP") { remoteDialog() }
+        navButton("الأذان والإقامة", "ADZAN & IQOMAH") { adhanSettingsDialog() }
         nav.visibility = View.GONE
         floatingMenu = nav
         root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
@@ -272,6 +276,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         h.removeCallbacks(tick)
         h.removeCallbacks(hideFloatingMenu)
+        try { adhanPlayer?.release() } catch (_: Exception) {}
+        adhanPlayer = null
         try { remoteServer?.stop() } catch (_: Exception) {}
         try { wallpaperPlayer?.release() } catch (_: Exception) {}
         wallpaperPlayer = null
@@ -493,13 +499,32 @@ class MainActivity : Activity() {
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
         val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة (Jumu’ah)" else ""
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
-        val t = prayerTimes(Calendar.getInstance())
+        val calNow = Calendar.getInstance()
+        val t = prayerTimes(calNow)
         val names = listOf("SHUBUH", "SYURUQ", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
         val ids = listOf(0, 2, 3, 4, 5)
         val prayers = listOf("SHUBUH", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
+        val nowMinute = calNow.get(Calendar.HOUR_OF_DAY) * 60 + calNow.get(Calendar.MINUTE)
+        val dateKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(calNow.time)
+        ids.forEachIndexed { prayerIndex, timeIndex ->
+            val key = "adhan_played_${dateKey}_$timeIndex"
+            if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
+                p.edit().putBoolean(key, true).apply()
+                iqomahEndMillis = System.currentTimeMillis() + iqomahDurationMinutes * 60_000L
+                p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
+                playAdhan()
+            }
+        }
+        val remainingIqomah = iqomahEndMillis - System.currentTimeMillis()
+        if (remainingIqomah > 0L) {
+            val sec = (remainingIqomah / 1000L).toInt()
+            countdown.text = "MENUJU IQOMAH\\n%02d:%02d".format(sec / 60, sec % 60)
+        } else if (iqomahEndMillis > 0L) {
+            countdown.text = "WAKTUNYA\\nIQOMAH"
+        }
         var ix = ids.indexOfFirst { t[it] > n }
         val remain: Double
         if (ix < 0) { ix = 0; remain = 1440.0 - n + t[0] } else remain = t[ids[ix]] - n
@@ -532,6 +557,55 @@ class MainActivity : Activity() {
             })
             prayerRow.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(4, 2, 4, 2) })
         }
+    }
+
+
+    private fun playAdhan() {
+        try {
+            adhanPlayer?.release()
+            val player = MediaPlayer()
+            adhanPlayer = player
+            player.setDataSource("https://commons.wikimedia.org/wiki/Special:Redirect/file/Beautiful_adhan.ogg")
+            player.setOnPreparedListener { it.start() }
+            player.setOnCompletionListener { it.release(); if (adhanPlayer === it) adhanPlayer = null }
+            player.setOnErrorListener { mp, _, _ -> mp.release(); if (adhanPlayer === mp) adhanPlayer = null; true }
+            player.prepareAsync()
+        } catch (_: Exception) {
+            try { adhanPlayer?.release() } catch (_: Exception) {}
+            adhanPlayer = null
+        }
+    }
+
+    private fun adhanSettingsDialog() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 12, 24, 8)
+        }
+        box.addView(TextView(this).apply {
+            text = "Jeda iqomah setelah adzan (menit)"
+            textSize = 16f
+        })
+        val minutes = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(iqomahDurationMinutes.toString())
+            textSize = 20f
+        }
+        box.addView(minutes)
+        val test = Button(this).apply {
+            text = "TES AUDIO ADZAN"
+            setOnClickListener { playAdhan() }
+        }
+        box.addView(test)
+        AlertDialog.Builder(this)
+            .setTitle("PENGATURAN ADZAN & IQOMAH")
+            .setView(box)
+            .setNegativeButton("TUTUP", null)
+            .setPositiveButton("SIMPAN") { _, _ ->
+                val value = minutes.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 10
+                iqomahDurationMinutes = value
+                p.edit().putInt("iqomah_minutes", value).apply()
+            }
+            .show()
     }
 
     private fun prayerTimes(c: Calendar): List<Double> {
