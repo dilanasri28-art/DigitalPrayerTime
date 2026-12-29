@@ -351,6 +351,27 @@ class MainActivity : Activity() {
                     }
                     return newFixedLengthResponse(Response.Status.BAD_REQUEST, "text/plain", "Koordinat tidak valid.")
                 }
+                if (session.uri == "/key" && pin == remotePin) {
+                    val keyCode = when (session.parameters["key"]?.firstOrNull()) {
+                        "up" -> KeyEvent.KEYCODE_DPAD_UP
+                        "down" -> KeyEvent.KEYCODE_DPAD_DOWN
+                        "left" -> KeyEvent.KEYCODE_DPAD_LEFT
+                        "right" -> KeyEvent.KEYCODE_DPAD_RIGHT
+                        "ok" -> KeyEvent.KEYCODE_DPAD_CENTER
+                        "back" -> KeyEvent.KEYCODE_BACK
+                        "menu" -> KeyEvent.KEYCODE_MENU
+                        else -> -1
+                    }
+                    if (keyCode < 0) {
+                        return newFixedLengthResponse(Response.Status.BAD_REQUEST, "text/plain", "Perintah tombol tidak dikenal.")
+                    }
+                    runOnUiThread {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+                        dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+                    }
+                    return newFixedLengthResponse(Response.Status.OK, "text/plain", "OK")
+                }
                 val html = """
                     <!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1">
                     <meta charset="utf-8"><title>Mihrab TV Remote</title>
@@ -358,11 +379,28 @@ class MainActivity : Activity() {
                     <h2 style="color:#e0b752">MIHRAB TV • REMOTE</h2>
                     <p>Masukkan PIN yang tampil di televisi. HP dan TV harus memakai Wi-Fi yang sama.</p>
                     <form action="/set" method="get">
-                    <label>PIN pasangan</label><input name="pin" inputmode="numeric" required maxlength="6" style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Nama lokasi</label><input name="city" value="Lajonga" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Lintang</label><input name="lat" value="-3.9" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Bujur</label><input name="lon" value="119.8" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <button style="padding:14px 22px;background:#e0b752;border:0;border-radius:8px;font-weight:bold">KIRIM KE TV</button></form>
+                    <label>PIN pasangan</label><input id="pin" name="pin" inputmode="numeric" required maxlength="6" style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Nama lokasi</label><input name="city" value="Makassar" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Lintang</label><input name="lat" value="-5.1477" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Bujur</label><input name="lon" value="119.4327" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <button style="padding:14px 22px;background:#e0b752;border:0;border-radius:8px;font-weight:bold">SIMPAN LOKASI</button></form>
+                    <h3 style="color:#e0b752">KONTROL TV</h3>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px">
+                    <span></span><button onclick="send('up')">▲</button><span></span>
+                    <button onclick="send('left')">◀</button><button onclick="send('ok')">OK</button><button onclick="send('right')">▶</button>
+                    <span></span><button onclick="send('down')">▼</button><span></span>
+                    <button onclick="send('back')">KEMBALI</button><button onclick="send('menu')">MENU</button>
+                    </div><p id="status">Siap mengontrol TV.</p>
+                    <script>
+                    async function send(key){
+                      const pin=document.getElementById('pin').value.trim();
+                      if(!pin){document.getElementById('status').textContent='Masukkan PIN pasangan dahulu.';return;}
+                      try{
+                        const r=await fetch('/key?pin='+encodeURIComponent(pin)+'&key='+key);
+                        document.getElementById('status').textContent=r.ok?'Perintah '+key+' dikirim.':'Gagal: PIN atau perintah tidak valid.';
+                      }catch(e){document.getElementById('status').textContent='Tidak tersambung ke TV.';}
+                    }
+                    </script>
                     </body></html>
                 """.trimIndent()
                 return newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", html)
