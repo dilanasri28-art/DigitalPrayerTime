@@ -491,10 +491,10 @@ class MainActivity : Activity() {
     private fun updateClock() {
         val now = Date()
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
-        val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة" else ""
+        val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة (Jumu’ah)" else ""
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
         val t = prayerTimes(Calendar.getInstance())
-        val names = listOf("SHUBUH", "TERBIT", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
+        val names = listOf("SHUBUH", "SYURUQ", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
