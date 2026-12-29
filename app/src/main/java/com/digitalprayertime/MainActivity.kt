@@ -14,6 +14,7 @@ import android.view.View
 import android.view.KeyEvent
 import android.widget.FrameLayout
 import android.widget.*
+import android.webkit.WebView
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.*
@@ -138,6 +139,7 @@ class MainActivity : Activity() {
         }
         navButton("☀  DOA", "Doa sehari-hari") { show("DOA HARIAN", doa) }
         navButton("۞  DZIKIR", "Pagi & petang") { show("DZIKIR PAGI & PETANG", dzikir) }
+        navButton("📖  AL-QURAN", "Mushaf Madinah") { quranDialog() }
         navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
         navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
         navButton("⌘  BERANDA", "Kembali") { home() }
@@ -188,6 +190,47 @@ class MainActivity : Activity() {
         h.removeCallbacks(tick)
         h.removeCallbacks(hideFloatingMenu)
         super.onDestroy()
+    }
+
+    private fun quranDialog() {
+        val web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            setBackgroundColor(Color.rgb(3, 27, 30))
+            loadUrl("https://quran.com")
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(8, 8, 8, 8)
+            setBackgroundColor(Color.rgb(3, 27, 30))
+        }
+        val heading = TextView(this).apply {
+            text = "AL-QUR’AN • MUSHAF MADINAH"
+            textSize = 18f
+            setTextColor(gold)
+            gravity = Gravity.CENTER
+            setPadding(8, 10, 8, 10)
+            setTypeface(null, Typeface.BOLD)
+        }
+        val note = TextView(this).apply {
+            text = "Mode baca dan tampilan mushaf tersedia melalui pembaca Al-Qur’an."
+            textSize = 12f
+            setTextColor(cream)
+            gravity = Gravity.CENTER
+            setPadding(8, 4, 8, 8)
+        }
+        box.addView(heading)
+        box.addView(note)
+        box.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        val dialog = AlertDialog.Builder(this)
+            .setView(box)
+            .setNegativeButton("TUTUP", null)
+            .create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.94).toInt(),
+            (resources.displayMetrics.heightPixels * 0.90).toInt())
     }
 
     private fun home() {
