@@ -190,7 +190,29 @@ class MainActivity : Activity() {
         root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
         root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
         root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-            setMargins(24, 0, 24, 18)
+            setMargins(24, 0, 24, 76)
+        })
+        val menuToggle = Button(this).apply {
+            text = "☰  MENU"
+            textSize = 15f
+            isAllCaps = false
+            setTextColor(cream)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(5, 42, 40))
+                cornerRadius = 18f
+                setStroke(2, gold)
+            }
+            setOnClickListener {
+                nav.visibility = if (nav.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                if (nav.visibility == View.VISIBLE) {
+                    h.removeCallbacks(hideFloatingMenu)
+                    h.postDelayed(hideFloatingMenu, 30000)
+                    (nav as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                }
+            }
+        }
+        root.addView(menuToggle, FrameLayout.LayoutParams(150, 58, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(0, 0, 24, 12)
         })
 
         detailPanel = panel(Color.rgb(3, 27, 30))
