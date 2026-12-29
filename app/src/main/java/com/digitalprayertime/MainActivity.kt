@@ -61,178 +61,196 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        lat = p.getString("lat", "-5.1477")!!.toDoubleOrNull() ?: -5.1477
-        lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
-        city = p.getString("city", "Makassar") ?: "Makassar"
-
-        val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
-        wallpaper = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            setBackgroundColor(Color.rgb(3, 27, 30))
-            setImageResource(R.drawable.mihrab_wallpaper)
-            val saved = p.getString("wallpaper_uri", null)
-            visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.VISIBLE else View.GONE
-            if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) { setImageResource(R.drawable.mihrab_wallpaper) } }
-        }
-        videoWallpaper = TextureView(this).apply {
-            visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.GONE else View.VISIBLE
-            surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
-                    p.getString("wallpaper_video_uri", null)?.let { startVideoWallpaper(Uri.parse(it), surface) }
-                }
-                override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {}
-                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                    wallpaperPlayer?.setSurface(null)
-                    wallpaperSurface?.release()
-                    wallpaperSurface = null
-                    return true
-                }
-                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+        try {
+            lat = p.getString("lat", "-5.1477")!!.toDoubleOrNull() ?: -5.1477
+            lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
+            city = p.getString("city", "Makassar") ?: "Makassar"
+    
+            val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
+            wallpaper = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(Color.rgb(3, 27, 30))
+                setImageResource(R.drawable.mihrab_wallpaper)
+                val saved = p.getString("wallpaper_uri", null)
+                visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.VISIBLE else View.GONE
+                if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) { setImageResource(R.drawable.mihrab_wallpaper) } }
             }
-        }
-        val dashboard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(34, 18, 34, 16)
-            background = null
-        }
-        fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
-            TextView(this).apply {
-                text = value; textSize = size; setTextColor(color); gravity = gravityValue
-                if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-                setPadding(8, 4, 8, 4); setShadowLayer(2f, 1f, 1f, Color.BLACK)
+            videoWallpaper = TextureView(this).apply {
+                visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.GONE else View.VISIBLE
+                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                    override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                        p.getString("wallpaper_video_uri", null)?.let { startVideoWallpaper(Uri.parse(it), surface) }
+                    }
+                    override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {}
+                    override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                        wallpaperPlayer?.setSurface(null)
+                        wallpaperSurface?.release()
+                        wallpaperSurface = null
+                        return true
+                    }
+                    override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+                }
             }
-        fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            val dashboard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(34, 18, 34, 16)
+                background = null
+            }
+            fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
+                TextView(this).apply {
+                    text = value; textSize = size; setTextColor(color); gravity = gravityValue
+                    if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                    setPadding(8, 4, 8, 4); setShadowLayer(2f, 1f, 1f, Color.BLACK)
+                }
+            fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                    background = GradientDrawable().apply {
+                        setColor(color); cornerRadius = 18f; setStroke(2, stroke)
+                    }
+                    setPadding(12, 8, 12, 8)
+                }
+    
+            val brandMark = ImageView(this).apply {
+                setImageResource(R.drawable.mihrab_logo)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "Logo Mihrab TV"
+            }
+            dashboard.addView(brandMark, LinearLayout.LayoutParams(58, 58))
+            dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", 25f, gold, true),
+                LinearLayout.LayoutParams(-1, 42))
+            dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
+                LinearLayout.LayoutParams(-1, 28))
+    
+            val hero = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val location = panel(Color.rgb(7, 30, 40))
+            location.addView(text("⌖  LOKASI", 15f, gold, true))
+            location.addView(text(city, 17f, cream, true))
+            location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, muted))
+            hero.addView(location, LinearLayout.LayoutParams(0, 100, 1.1f))
+            val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+            clock = text("--:--:--",  sixty(), Color.WHITE, true)
+            center.addView(clock)
+            date = text("", 18f, cream, true)
+            center.addView(date)
+            center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
+            hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
+            val quote = panel(Color.rgb(7, 30, 40))
+            quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
+            quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
+            quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
+            hero.addView(quote, LinearLayout.LayoutParams(0, 100, 1.1f))
+            dashboard.addView(hero, LinearLayout.LayoutParams(-1, 155))
+    
+            val schedule = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
-                    setColor(color); cornerRadius = 18f; setStroke(2, stroke)
+                    setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
                 }
-                setPadding(12, 8, 12, 8)
+                setPadding(5, 5, 5, 5)
             }
-
-        val brandMark = ImageView(this).apply {
-            setImageResource(R.drawable.mihrab_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "Logo Mihrab TV"
-        }
-        dashboard.addView(brandMark, LinearLayout.LayoutParams(58, 58))
-        dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", 25f, gold, true),
-            LinearLayout.LayoutParams(-1, 42))
-        dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
-            LinearLayout.LayoutParams(-1, 28))
-
-        val hero = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val location = panel(Color.rgb(7, 30, 40))
-        location.addView(text("⌖  LOKASI", 15f, gold, true))
-        location.addView(text(city, 17f, cream, true))
-        location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, muted))
-        hero.addView(location, LinearLayout.LayoutParams(0, 100, 1.1f))
-        val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        clock = text("--:--:--",  sixty(), Color.WHITE, true)
-        center.addView(clock)
-        date = text("", 18f, cream, true)
-        center.addView(date)
-        center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
-        hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
-        val quote = panel(Color.rgb(7, 30, 40))
-        quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
-        quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
-        quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
-        hero.addView(quote, LinearLayout.LayoutParams(0, 100, 1.1f))
-        dashboard.addView(hero, LinearLayout.LayoutParams(-1, 155))
-
-        val schedule = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
-            }
-            setPadding(5, 5, 5, 5)
-        }
-        prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        schedule.addView(prayerRow, LinearLayout.LayoutParams(0, -1, 2.2f))
-        val countPanel = panel(Color.rgb(2, 28, 27))
-        countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
-        countdown = text("", 27f, gold, true)
-        countPanel.addView(countdown)
-        countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
-        schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
-        dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 154).apply {
-            setMargins(0, 5, 0, 5)
-        })
-
-        val nav = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(8, 5, 8, 5)
-            background = GradientDrawable().apply {
-                setColor(Color.argb(232, 5, 18, 20))
-                cornerRadius = 22f
-                setStroke(2, gold)
-            }
-            elevation = 16f
-        }
-        fun navButton(title: String, subtitle: String, action: () -> Unit) {
-            val b = Button(this).apply {
-                text = "$title\n$subtitle"; textSize = 14f; isAllCaps = false
-                setTextColor(cream); background = GradientDrawable().apply {
-                    setColor(Color.rgb(5, 42, 40)); cornerRadius = 14f; setStroke(2, gold)
+            prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(0, -1, 2.2f))
+            val countPanel = panel(Color.rgb(2, 28, 27))
+            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
+            countdown = text("", 27f, gold, true)
+            countPanel.addView(countdown)
+            countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
+            schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
+            dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 154).apply {
+                setMargins(0, 5, 0, 5)
+            })
+    
+            val nav = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(8, 5, 8, 5)
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(232, 5, 18, 20))
+                    cornerRadius = 22f
+                    setStroke(2, gold)
                 }
-                isFocusable = true; setOnClickListener {
-                    h.removeCallbacks(hideFloatingMenu)
-                    action()
-                    nav.visibility = View.GONE
+                elevation = 16f
+            }
+            fun navButton(title: String, subtitle: String, action: () -> Unit) {
+                val b = Button(this).apply {
+                    text = "$title\n$subtitle"; textSize = 14f; isAllCaps = false
+                    setTextColor(cream); background = GradientDrawable().apply {
+                        setColor(Color.rgb(5, 42, 40)); cornerRadius = 14f; setStroke(2, gold)
+                    }
+                    isFocusable = true; setOnClickListener {
+                        h.removeCallbacks(hideFloatingMenu)
+                        action()
+                        nav.visibility = View.GONE
+                    }
                 }
+                nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
             }
-            nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
-        }
-        navButton("الأدعية", "DOA HARIAN") { show("DOA HARIAN", doa) }
-        navButton("الأذكار", "DZIKIR") { show("DZIKIR PAGI & PETANG", dzikir) }
-        navButton("القرآن الكريم", "AL-QUR’AN") { quranDialog() }
-        navButton("الأحاديث", "HADITS") { show("HADITS SAHIH", hadis) }
-        navButton("الموقع", "LOKASI") { locationDialog() }
-        navButton("الرئيسية", "BERANDA") { home() }
-        navButton("الخلفية", "WALLPAPER") { wallpaperDialog() }
-        navButton("تحكم الهاتف", "REMOTE HP") { remoteDialog() }
-        navButton("الأذان والإقامة", "ADZAN & IQOMAH") { adhanSettingsDialog() }
-        nav.visibility = View.GONE
-        floatingMenu = nav
-        root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
-        root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
-        root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
-        root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-            setMargins(24, 0, 24, 76)
-        })
-        val menuToggle = Button(this).apply {
-            text = "☰  MENU"
-            textSize = 15f
-            isAllCaps = false
-            setTextColor(cream)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(5, 42, 40))
-                cornerRadius = 18f
-                setStroke(2, gold)
-            }
-            setOnClickListener {
-                nav.visibility = if (nav.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-                if (nav.visibility == View.VISIBLE) {
-                    h.removeCallbacks(hideFloatingMenu)
-                    h.postDelayed(hideFloatingMenu, 30000)
-                    (nav as? LinearLayout)?.getChildAt(0)?.requestFocus()
+            navButton("الأدعية", "DOA HARIAN") { show("DOA HARIAN", doa) }
+            navButton("الأذكار", "DZIKIR") { show("DZIKIR PAGI & PETANG", dzikir) }
+            navButton("القرآن الكريم", "AL-QUR’AN") { quranDialog() }
+            navButton("الأحاديث", "HADITS") { show("HADITS SAHIH", hadis) }
+            navButton("الموقع", "LOKASI") { locationDialog() }
+            navButton("الرئيسية", "BERANDA") { home() }
+            navButton("الخلفية", "WALLPAPER") { wallpaperDialog() }
+            navButton("تحكم الهاتف", "REMOTE HP") { remoteDialog() }
+            navButton("الأذان والإقامة", "ADZAN & IQOMAH") { adhanSettingsDialog() }
+            nav.visibility = View.GONE
+            floatingMenu = nav
+            root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
+            root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
+            root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+            root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                setMargins(24, 0, 24, 76)
+            })
+            val menuToggle = Button(this).apply {
+                text = "☰  MENU"
+                textSize = 15f
+                isAllCaps = false
+                setTextColor(cream)
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(5, 42, 40))
+                    cornerRadius = 18f
+                    setStroke(2, gold)
+                }
+                setOnClickListener {
+                    nav.visibility = if (nav.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    if (nav.visibility == View.VISIBLE) {
+                        h.removeCallbacks(hideFloatingMenu)
+                        h.postDelayed(hideFloatingMenu, 30000)
+                        (nav as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                    }
                 }
             }
+            root.addView(menuToggle, FrameLayout.LayoutParams(150, 58, Gravity.BOTTOM or Gravity.END).apply {
+                setMargins(0, 0, 24, 12)
+            })
+    
+            detailPanel = panel(Color.rgb(3, 27, 30))
+            detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
+            detailPanel.addView(detail)
+            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
+            setContentView(root)
+            root.requestFocus()
+            home(); updateClock(); h.post(tick)
+        } catch (error: Throwable) {
+            val report = "MIHRAB TV - LAPORAN DIAGNOSTIK\n\n" +
+                "Aplikasi gagal memulai. Foto layar ini dan kirimkan kepada pembuat aplikasi.\n\n" +
+                "Jenis: ${error.javaClass.name}\n" +
+                "Pesan: ${error.message ?: "(tanpa pesan)"}\n\n" +
+                error.stackTraceToString().take(6500)
+            setContentView(ScrollView(this).apply {
+                setBackgroundColor(Color.rgb(12, 20, 24))
+                addView(TextView(this@MainActivity).apply {
+                    text = report
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    setPadding(24, 24, 24, 24)
+                    setTextIsSelectable(true)
+                })
+            })
         }
-        root.addView(menuToggle, FrameLayout.LayoutParams(150, 58, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, 24, 12)
-        })
-
-        detailPanel = panel(Color.rgb(3, 27, 30))
-        detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
-        detailPanel.addView(detail)
-        dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
-        setContentView(root)
-        root.requestFocus()
-        home(); updateClock(); h.post(tick)
     }
 
     private fun sixty() =  sixtyFloat()
