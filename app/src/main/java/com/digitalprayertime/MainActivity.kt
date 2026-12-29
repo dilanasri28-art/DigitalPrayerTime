@@ -42,6 +42,7 @@ class MainActivity : Activity() {
         city = p.getString("city", "Makassar") ?: "Makassar"
 
         val root = LinearLayout(this).apply {
+            keepScreenOn = true
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(34, 18, 34, 16)
