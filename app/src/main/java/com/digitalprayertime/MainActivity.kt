@@ -66,9 +66,10 @@ class MainActivity : Activity() {
         wallpaper = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setBackgroundColor(Color.rgb(3, 27, 30))
+            setImageResource(R.drawable.mihrab_wallpaper)
             val saved = p.getString("wallpaper_uri", null)
             visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.VISIBLE else View.GONE
-            if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) {} }
+            if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) { setImageResource(R.drawable.mihrab_wallpaper) } }
         }
         videoWallpaper = TextureView(this).apply {
             visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.GONE else View.VISIBLE
@@ -107,8 +108,14 @@ class MainActivity : Activity() {
                 setPadding(12, 8, 12, 8)
             }
 
-        dashboard.addView(text("☾  MIHRAB TV • KONTER DIGITAL  ☾", 25f, gold, true),
-            LinearLayout.LayoutParams(-1, 48))
+        val brandMark = ImageView(this).apply {
+            setImageResource(R.drawable.mihrab_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Logo Mihrab TV"
+        }
+        dashboard.addView(brandMark, LinearLayout.LayoutParams(58, 58))
+        dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", 25f, gold, true),
+            LinearLayout.LayoutParams(-1, 42))
         dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
             LinearLayout.LayoutParams(-1, 28))
 
@@ -348,7 +355,7 @@ class MainActivity : Activity() {
                     1 -> pickWallpaper("video/*", 7102)
                     2 -> {
                         p.edit().remove("wallpaper_uri").remove("wallpaper_video_uri").apply()
-                        wallpaper.setImageDrawable(null)
+                        wallpaper.setImageResource(R.drawable.mihrab_wallpaper)
                         wallpaper.setBackgroundColor(Color.rgb(3, 27, 30))
                         wallpaper.visibility = View.VISIBLE
                         videoWallpaper.visibility = View.GONE
