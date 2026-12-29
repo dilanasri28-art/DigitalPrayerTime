@@ -513,9 +513,7 @@ class MainActivity : Activity() {
             val key = "adhan_played_${dateKey}_$timeIndex"
             if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
                 p.edit().putBoolean(key, true).apply()
-                iqomahEndMillis = System.currentTimeMillis() + iqomahDurationMinutes * 60_000L
-                p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
-                playAdhan()
+                playAdhan { beginIqomahCountdown(prayerIndex) }
             }
         }
         val remainingIqomah = iqomahEndMillis - System.currentTimeMillis()
@@ -560,20 +558,27 @@ class MainActivity : Activity() {
     }
 
 
-    private fun playAdhan() {
+    private fun playAdhan(onFinished: (() -> Unit)? = null) {
         try {
             adhanPlayer?.release()
             val player = MediaPlayer()
             adhanPlayer = player
             player.setDataSource("https://commons.wikimedia.org/wiki/Special:Redirect/file/Beautiful_adhan.ogg")
-            player.setOnPreparedListener { it.start() }
-            player.setOnCompletionListener { it.release(); if (adhanPlayer === it) adhanPlayer = null }
-            player.setOnErrorListener { mp, _, _ -> mp.release(); if (adhanPlayer === mp) adhanPlayer = null; true }
+            player.setOnPreparedListener { it.setVolume(p.getFloat("adhan_volume", 0.85f), p.getFloat("adhan_volume", 0.85f)); it.start() }
+            player.setOnCompletionListener { it.release(); if (adhanPlayer === it) adhanPlayer = null; onFinished?.invoke() }
+            player.setOnErrorListener { mp, _, _ -> mp.release(); if (adhanPlayer === mp) adhanPlayer = null; onFinished?.invoke(); true }
             player.prepareAsync()
         } catch (_: Exception) {
             try { adhanPlayer?.release() } catch (_: Exception) {}
             adhanPlayer = null
+            onFinished?.invoke()
         }
+    }
+
+    private fun beginIqomahCountdown(prayerIndex: Int) {
+        iqomahEndMillis = System.currentTimeMillis() + iqomahDurationMinutes * 60_000L
+        p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
+        updateClock()
     }
 
     private fun adhanSettingsDialog() {
@@ -591,6 +596,21 @@ class MainActivity : Activity() {
             textSize = 20f
         }
         box.addView(minutes)
+        box.addView(TextView(this).apply { text = "Volume audio adzan"; textSize = 16f })
+        val volume = SeekBar(this).apply {
+            max = 100
+            progress = (p.getFloat("adhan_volume", 0.85f) * 100).toInt()
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {}
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                    val v = (seekBar?.progress ?: 85) / 100f
+                    p.edit().putFloat("adhan_volume", v).apply()
+                    try { adhanPlayer?.setVolume(v, v) } catch (_: Exception) {}
+                }
+            })
+        }
+        box.addView(volume)
         val test = Button(this).apply {
             text = "TES AUDIO ADZAN"
             setOnClickListener { playAdhan() }
