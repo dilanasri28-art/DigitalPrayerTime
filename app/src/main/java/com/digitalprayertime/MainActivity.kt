@@ -111,7 +111,17 @@ class MainActivity : Activity() {
             setMargins(0, 8, 0, 8)
         })
 
-        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(8, 5, 8, 5)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(232, 5, 18, 20))
+                cornerRadius = 22f
+                setStroke(2, gold)
+            }
+            elevation = 16f
+        }
         fun navButton(title: String, subtitle: String, action: () -> Unit) {
             val b = Button(this).apply {
                 text = "$title\n$subtitle"; textSize = 14f; isAllCaps = false
@@ -164,7 +174,7 @@ class MainActivity : Activity() {
                     menu.visibility = View.GONE
                 } else {
                     menu.visibility = View.VISIBLE
-                    menu.requestFocus()
+                    menu.getChildAt(0)?.requestFocus()
                     h.removeCallbacks(hideFloatingMenu)
                     h.postDelayed(hideFloatingMenu, 15000)
                 }
