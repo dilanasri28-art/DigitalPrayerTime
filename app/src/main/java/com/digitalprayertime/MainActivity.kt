@@ -176,14 +176,14 @@ class MainActivity : Activity() {
             }
             nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
         }
-        navButton("☀  DOA", "Doa sehari-hari") { show("DOA HARIAN", doa) }
-        navButton("۞  DZIKIR", "Pagi & petang") { show("DZIKIR PAGI & PETANG", dzikir) }
-        navButton("📖  AL-QURAN", "Mushaf Madinah") { quranDialog() }
-        navButton("▤  HADITS", "Hadits pilihan") { show("HADITS SAHIH", hadis) }
-        navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
-        navButton("⌘  BERANDA", "Kembali") { home() }
-        navButton("🖼  WALLPAPER", "Pilih foto latar") { wallpaperDialog() }
-        navButton("📱  REMOTE HP", "Kendali lokal") { remoteDialog() }
+        navButton("الأدعية", "DOA HARIAN") { show("DOA HARIAN", doa) }
+        navButton("الأذكار", "DZIKIR") { show("DZIKIR PAGI & PETANG", dzikir) }
+        navButton("القرآن الكريم", "AL-QUR’AN") { quranDialog() }
+        navButton("الأحاديث", "HADITS") { show("HADITS SAHIH", hadis) }
+        navButton("الموقع", "LOKASI") { locationDialog() }
+        navButton("الرئيسية", "BERANDA") { home() }
+        navButton("الخلفية", "WALLPAPER") { wallpaperDialog() }
+        navButton("تحكم الهاتف", "REMOTE HP") { remoteDialog() }
         nav.visibility = View.GONE
         floatingMenu = nav
         root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
@@ -508,7 +508,15 @@ class MainActivity : Activity() {
             }
             val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
             card.addView(TextView(this).apply { text = symbol; textSize = 27f; gravity = Gravity.CENTER; setTextColor(gold) })
-            card.addView(TextView(this).apply { text = name; textSize = 13f; gravity = Gravity.CENTER; setTextColor(cream); setTypeface(null, Typeface.BOLD) })
+            val arabicPrayer = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
+            card.addView(TextView(this).apply {
+                text = arabicPrayer; textSize = 17f; gravity = Gravity.CENTER
+                setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            })
+            card.addView(TextView(this).apply {
+                text = name; textSize = 11f; gravity = Gravity.CENTER
+                setTextColor(cream); setTypeface(null, Typeface.BOLD)
+            })
             card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 21f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
             card.addView(TextView(this).apply {
                 text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
