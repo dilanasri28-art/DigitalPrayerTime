@@ -11,9 +11,13 @@ import android.text.InputType
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.SurfaceTexture
+import android.media.MediaPlayer
 import android.view.Gravity
 import android.view.View
 import android.view.KeyEvent
+import android.view.Surface
+import android.view.TextureView
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.*
@@ -38,6 +42,9 @@ class MainActivity : Activity() {
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
     private lateinit var wallpaper: ImageView
+    private lateinit var videoWallpaper: TextureView
+    private var wallpaperPlayer: MediaPlayer? = null
+    private var wallpaperSurface: Surface? = null
     private var floatingMenu: View? = null
     private var remoteServer: NanoHTTPD? = null
     private val remotePin by lazy { (100000 + SecureRandom().nextInt(900000)).toString() }
@@ -61,6 +68,22 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(3, 27, 30))
             val saved = p.getString("wallpaper_uri", null)
             if (!saved.isNullOrBlank()) { try { setImageURI(Uri.parse(saved)) } catch (_: Exception) {} }
+        }
+        videoWallpaper = TextureView(this).apply {
+            visibility = if (p.getString("wallpaper_video_uri", null).isNullOrBlank()) View.GONE else View.VISIBLE
+            surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                    p.getString("wallpaper_video_uri", null)?.let { startVideoWallpaper(Uri.parse(it), surface) }
+                }
+                override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {}
+                override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                    wallpaperPlayer?.setSurface(null)
+                    wallpaperSurface?.release()
+                    wallpaperSurface = null
+                    return true
+                }
+                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+            }
         }
         val dashboard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -162,6 +185,7 @@ class MainActivity : Activity() {
         navButton("📱  REMOTE HP", "Kendali lokal") { remoteDialog() }
         nav.visibility = View.GONE
         floatingMenu = nav
+        root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
         root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
         root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
         root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
@@ -205,10 +229,24 @@ class MainActivity : Activity() {
         return super.dispatchKeyEvent(event)
     }
 
+    override fun onPause() {
+        try { if (wallpaperPlayer?.isPlaying == true) wallpaperPlayer?.pause() } catch (_: Exception) {}
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        try { if (videoWallpaper.isAvailable && wallpaperPlayer != null) wallpaperPlayer?.start() } catch (_: Exception) {}
+    }
+
     override fun onDestroy() {
         h.removeCallbacks(tick)
         h.removeCallbacks(hideFloatingMenu)
         try { remoteServer?.stop() } catch (_: Exception) {}
+        try { wallpaperPlayer?.release() } catch (_: Exception) {}
+        wallpaperPlayer = null
+        try { wallpaperSurface?.release() } catch (_: Exception) {}
+        wallpaperSurface = null
         remoteServer = null
         super.onDestroy()
     }
@@ -280,38 +318,79 @@ class MainActivity : Activity() {
     }
 
     private fun wallpaperDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("WALLPAPER MIHRAB TV")
-            .setMessage("Pilih foto dari penyimpanan TV untuk dijadikan latar. Foto akan tetap tersimpan saat aplikasi dibuka kembali.")
-            .setPositiveButton("PILIH FOTO") { _, _ ->
-                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        AlertDialog.Builder(this).setTitle("WALLPAPER MIHRAB TV")
+            .setItems(arrayOf("PILIH FOTO", "PILIH VIDEO", "HAPUS WALLPAPER")) { _, which ->
+                when (which) {
+                    0 -> pickWallpaper("image/*", 7101)
+                    1 -> pickWallpaper("video/*", 7102)
+                    2 -> {
+                        p.edit().remove("wallpaper_uri").remove("wallpaper_video_uri").apply()
+                        wallpaper.setImageDrawable(null)
+                        wallpaper.setBackgroundColor(Color.rgb(3, 27, 30))
+                        wallpaper.visibility = View.VISIBLE
+                        videoWallpaper.visibility = View.GONE
+                        try { wallpaperPlayer?.release() } catch (_: Exception) {}
+                        wallpaperPlayer = null
+                    }
                 }
-                startActivityForResult(pick, 7101)
-            }
-            .setNeutralButton("HAPUS WALLPAPER") { _, _ ->
-                p.edit().remove("wallpaper_uri").apply()
-                wallpaper.setImageDrawable(null)
-                wallpaper.setBackgroundColor(Color.rgb(3, 27, 30))
-            }
-            .setNegativeButton("TUTUP", null)
-            .show()
+            }.setNegativeButton("TUTUP", null).show()
     }
 
-    @Deprecated("Use document picker result to persist the selected wallpaper URI")
+    private fun pickWallpaper(type: String, requestCode: Int) {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            this.type = type
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(pick, requestCode)
+    }
+
+    private fun startVideoWallpaper(uri: Uri, texture: SurfaceTexture) {
+        try {
+            wallpaperPlayer?.release()
+            wallpaperSurface?.release()
+            val surface = Surface(texture)
+            val player = MediaPlayer()
+            player.setDataSource(this, uri)
+            player.setSurface(surface)
+            player.isLooping = true
+            player.setVolume(0f, 0f)
+            player.setOnPreparedListener { it.start() }
+            player.setOnErrorListener { _, _, _ ->
+                runOnUiThread { Toast.makeText(this, "Video tidak dapat diputar. Coba format MP4.", Toast.LENGTH_LONG).show() }
+                true
+            }
+            wallpaperSurface = surface
+            wallpaperPlayer = player
+            player.prepareAsync()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Video tidak dapat dibuka. Pilih video MP4 lain.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("Use document picker result to persist the selected media URI")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 7101 && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            try {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (resultCode != RESULT_OK || (requestCode != 7101 && requestCode != 7102)) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (requestCode == 7101) {
+                p.edit().putString("wallpaper_uri", uri.toString()).remove("wallpaper_video_uri").apply()
+                try { wallpaperPlayer?.release() } catch (_: Exception) {}
+                wallpaperPlayer = null
+                wallpaper.visibility = View.VISIBLE
+                videoWallpaper.visibility = View.GONE
                 wallpaper.setImageURI(uri)
-                p.edit().putString("wallpaper_uri", uri.toString()).apply()
-            } catch (_: Exception) {
-                Toast.makeText(this, "Foto tidak dapat dibuka. Pilih foto lain.", Toast.LENGTH_LONG).show()
+            } else {
+                p.edit().putString("wallpaper_video_uri", uri.toString()).remove("wallpaper_uri").apply()
+                wallpaper.setImageDrawable(null)
+                wallpaper.visibility = View.GONE
+                videoWallpaper.visibility = View.VISIBLE
+                if (videoWallpaper.isAvailable) startVideoWallpaper(uri, videoWallpaper.surfaceTexture!!)
             }
+        } catch (_: Exception) {
+            Toast.makeText(this, "Media tidak dapat dibuka. Pilih file lain.", Toast.LENGTH_LONG).show()
         }
     }
 
