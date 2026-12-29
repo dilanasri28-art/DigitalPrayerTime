@@ -166,48 +166,105 @@ class MainActivity : Activity() {
                 setMargins(0, 5, 0, 5)
             })
     
-            val nav = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
+            val nav = FrameLayout(this).apply {
+                setBackgroundColor(Color.argb(205, 0, 8, 12))
+                isFocusable = true
+                isFocusableInTouchMode = true
+                elevation = 30f
+            }
+            val menuPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(8, 5, 8, 5)
+                setPadding(18, 18, 18, 18)
                 background = GradientDrawable().apply {
-                    setColor(Color.argb(232, 5, 18, 20))
-                    cornerRadius = 22f
-                    setStroke(2, gold)
+                    setColor(Color.rgb(4, 25, 31))
+                    cornerRadius = 24f
+                    setStroke(3, gold)
                 }
-                elevation = 16f
+                elevation = 32f
             }
             fun navButton(title: String, subtitle: String, action: () -> Unit) {
                 val b = Button(this).apply {
-                    text = "$title\n$subtitle"; textSize = 14f; isAllCaps = false
-                    setTextColor(cream); background = GradientDrawable().apply {
-                        setColor(Color.rgb(5, 42, 40)); cornerRadius = 14f; setStroke(2, gold)
+                    text = "$title\\n$subtitle"
+                    textSize = 15f
+                    isAllCaps = false
+                    gravity = Gravity.CENTER
+                    setTextColor(cream)
+                    background = GradientDrawable().apply {
+                        setColor(Color.rgb(5, 42, 55))
+                        cornerRadius = 16f
+                        setStroke(2, Color.rgb(90, 150, 165))
                     }
-                    isFocusable = true; setOnClickListener {
+                    isFocusable = true
+                    isFocusableInTouchMode = true
+                    setOnFocusChangeListener { view, focused ->
+                        view.background = GradientDrawable().apply {
+                            setColor(if (focused) gold else Color.rgb(5, 42, 55))
+                            cornerRadius = 16f
+                            setStroke(if (focused) 4 else 2, if (focused) Color.WHITE else Color.rgb(90, 150, 165))
+                        }
+                        setTextColor(if (focused) Color.rgb(3, 27, 30) else cream)
+                        if (focused) h.removeCallbacks(hideFloatingMenu)
+                    }
+                    setOnClickListener {
                         h.removeCallbacks(hideFloatingMenu)
-                        action()
                         nav.visibility = View.GONE
+                        action()
                     }
                 }
-                nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
+                return@navButton
             }
-            navButton("الأدعية", "DOA HARIAN") { show("DOA HARIAN", doa) }
-            navButton("الأذكار", "DZIKIR") { show("DZIKIR PAGI & PETANG", dzikir) }
-            navButton("القرآن الكريم", "AL-QUR’AN") { quranDialog() }
-            navButton("الأحاديث", "HADITS") { show("HADITS SAHIH", hadis) }
-            navButton("الموقع", "LOKASI") { locationDialog() }
-            navButton("الرئيسية", "BERANDA") { home() }
-            navButton("الخلفية", "WALLPAPER") { wallpaperDialog() }
-            navButton("تحكم الهاتف", "REMOTE HP") { remoteDialog() }
-            navButton("الأذان والإقامة", "ADZAN & IQOMAH") { adhanSettingsDialog() }
+            fun addMenuRow(vararg buttons: Pair<String, () -> Unit>) {
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+                buttons.forEach { item ->
+                    val parts = item.first.split("|", limit = 2)
+                    val b = Button(this).apply {
+                        text = parts[0] + "\\n" + (parts.getOrNull(1) ?: "")
+                        textSize = 14f
+                        isAllCaps = false
+                        gravity = Gravity.CENTER
+                        setTextColor(cream)
+                        background = GradientDrawable().apply {
+                            setColor(Color.rgb(5, 42, 55)); cornerRadius = 16f
+                            setStroke(2, Color.rgb(90, 150, 165))
+                        }
+                        isFocusable = true
+                        isFocusableInTouchMode = true
+                        setOnFocusChangeListener { view, focused ->
+                            view.background = GradientDrawable().apply {
+                                setColor(if (focused) gold else Color.rgb(5, 42, 55))
+                                cornerRadius = 16f
+                                setStroke(if (focused) 4 else 2, if (focused) Color.WHITE else Color.rgb(90, 150, 165))
+                            }
+                            setTextColor(if (focused) Color.rgb(3, 27, 30) else cream)
+                            if (focused) h.removeCallbacks(hideFloatingMenu)
+                        }
+                        setOnClickListener {
+                            h.removeCallbacks(hideFloatingMenu)
+                            nav.visibility = View.GONE
+                            item.second()
+                        }
+                    }
+                    row.addView(b, LinearLayout.LayoutParams(0, 88, 1f).apply { setMargins(6, 6, 6, 6) })
+                }
+                menuPanel.addView(row, LinearLayout.LayoutParams(-1, 100))
+            }
+            addMenuRow("الأدعية|DOA HARIAN" to { show("DOA HARIAN", doa) },
+                "الأذكار|DZIKIR" to { show("DZIKIR PAGI & PETANG", dzikir) },
+                "القرآن الكريم|AL-QUR’AN" to { quranDialog() })
+            addMenuRow("الأحاديث|HADITS" to { show("HADITS SAHIH", hadis) },
+                "الموقع|LOKASI" to { locationDialog() },
+                "الرئيسية|BERANDA" to { home() })
+            addMenuRow("الخلفية|WALLPAPER" to { wallpaperDialog() },
+                "تحكم الهاتف|REMOTE HP" to { remoteDialog() },
+                "الأذان والإقامة|ADZAN & IQOMAH" to { adhanSettingsDialog() })
+            nav.addView(menuPanel, FrameLayout.LayoutParams((resources.displayMetrics.widthPixels * 0.82f).toInt(), -2, Gravity.CENTER))
             nav.visibility = View.GONE
             floatingMenu = nav
             root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
             root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
             root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
-            root.addView(nav, FrameLayout.LayoutParams(-1, 84, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                setMargins(24, 0, 24, 76)
-            })
+            root.addView(nav, FrameLayout.LayoutParams(-1, -1))
             val menuToggle = Button(this).apply {
                 text = "☰  MENU"
                 textSize = 15f
@@ -223,7 +280,7 @@ class MainActivity : Activity() {
                     if (nav.visibility == View.VISIBLE) {
                         h.removeCallbacks(hideFloatingMenu)
                         h.postDelayed(hideFloatingMenu, 30000)
-                        (nav as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                        firstFocusable(nav)?.requestFocus()
                     }
                 }
             }
@@ -264,6 +321,17 @@ class MainActivity : Activity() {
     private fun sixtyFinal() =   sixtySize()
     private fun sixtySize() =  56f
 
+    private fun firstFocusable(view: View): View? {
+        if (view.isFocusable && view.visibility == View.VISIBLE) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val found = firstFocusable(view.getChildAt(i))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
             val menu = floatingMenu
@@ -280,7 +348,7 @@ class MainActivity : Activity() {
             // or OK press opens the menu and transfers focus to its first item.
             if (remoteNavigationKey && menu != null && menu.visibility != View.VISIBLE) {
                 menu.visibility = View.VISIBLE
-                (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                firstFocusable(menu)?.requestFocus()
                 h.removeCallbacks(hideFloatingMenu)
                 h.postDelayed(hideFloatingMenu, 30000)
                 return true
@@ -293,7 +361,7 @@ class MainActivity : Activity() {
                         menu.visibility = View.GONE
                     } else {
                         menu.visibility = View.VISIBLE
-                        (menu as? LinearLayout)?.getChildAt(0)?.requestFocus()
+                        firstFocusable(menu)?.requestFocus()
                         h.removeCallbacks(hideFloatingMenu)
                         h.postDelayed(hideFloatingMenu, 30000)
                     }
