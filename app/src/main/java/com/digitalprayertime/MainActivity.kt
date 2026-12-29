@@ -6,7 +6,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -21,8 +25,12 @@ class MainActivity : Activity() {
     private lateinit var clock: TextView
     private lateinit var date: TextView
     private lateinit var countdown: TextView
-    private lateinit var times: TextView
+    private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
+    private lateinit var detailPanel: LinearLayout
+    private val gold = Color.rgb(224, 183, 82)
+    private val cream = Color.rgb(245, 242, 226)
+    private val muted = Color.rgb(183, 202, 198)
     private val tick = object : Runnable {
         override fun run() { updateClock(); h.postDelayed(this, 1000) }
     }
@@ -32,45 +40,112 @@ class MainActivity : Activity() {
         lat = p.getString("lat", "-5.1477")!!.toDoubleOrNull() ?: -5.1477
         lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
         city = p.getString("city", "Makassar") ?: "Makassar"
+
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setPadding(30, 18, 30, 12); setBackgroundColor(0xFF101820.toInt())
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(34, 18, 34, 16)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(4, 19, 30), Color.rgb(5, 48, 43), Color.rgb(3, 17, 27)))
         }
-        fun label(size: Float, color: Int) = TextView(this).apply {
-            textSize = size; setTextColor(color); gravity = Gravity.CENTER
-            setPadding(6, 5, 6, 5)
+        fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
+            TextView(this).apply {
+                text = value; textSize = size; setTextColor(color); gravity = gravityValue
+                if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                setPadding(8, 4, 8, 4); setShadowLayer(2f, 1f, 1f, Color.BLACK)
+            }
+        fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    setColor(color); cornerRadius = 18f; setStroke(2, stroke)
+                }
+                setPadding(12, 8, 12, 8)
+            }
+
+        root.addView(text("☾  MIHRAB TV • KONTER DIGITAL  ☾", 25f, gold, true),
+            LinearLayout.LayoutParams(-1, 48))
+        root.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
+            LinearLayout.LayoutParams(-1, 28))
+
+        val hero = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val location = panel(Color.rgb(7, 30, 40))
+        location.addView(text("⌖  LOKASI", 15f, gold, true))
+        location.addView(text(city, 17f, cream, true))
+        location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, muted))
+        hero.addView(location, LinearLayout.LayoutParams(0, 100, 1.1f))
+        val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        clock = text("--:--:--",  sixty(), Color.WHITE, true)
+        center.addView(clock)
+        date = text("", 18f, cream, true)
+        center.addView(date)
+        center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
+        hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
+        val quote = panel(Color.rgb(7, 30, 40))
+        quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
+        quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
+        quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
+        hero.addView(quote, LinearLayout.LayoutParams(0, 100, 1.1f))
+        root.addView(hero, LinearLayout.LayoutParams(-1, 155))
+
+        val schedule = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
+            }
+            setPadding(12, 12, 12, 12)
         }
-        root.addView(label(22f, 0xFFD4AF37.toInt()).apply { text = "MIHRAB TV • KONTER DIGITAL" })
-        clock = label(58f, -1); root.addView(clock)
-        date = label(17f, 0xFFCFD8DC.toInt()); root.addView(date)
-        countdown = label(20f, 0xFFD4AF37.toInt()); root.addView(countdown)
-        times = label(19f, -1); root.addView(times)
-        val nav = LinearLayout(this).apply { gravity = Gravity.CENTER }
-        fun button(name: String, action: () -> Unit) {
-            nav.addView(Button(this).apply {
-                text = name; isFocusable = true; setOnClickListener { action() }
-            }, LinearLayout.LayoutParams(0, 58, 1f))
+        prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        schedule.addView(prayerRow, LinearLayout.LayoutParams(0, -1, 2.2f))
+        val countPanel = panel(Color.rgb(2, 28, 27))
+        countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
+        countdown = text("", 27f, gold, true)
+        countPanel.addView(countdown)
+        countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
+        schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
+        root.addView(schedule, LinearLayout.LayoutParams(-1, 0, 1.0f).apply {
+            setMargins(0, 8, 0, 8)
+        })
+
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        fun navButton(title: String, subtitle: String, action: () -> Unit) {
+            val b = Button(this).apply {
+                text = "$title\n$subtitle"; textSize = 14f; isAllCaps = false
+                setTextColor(cream); background = GradientDrawable().apply {
+                    setColor(Color.rgb(5, 42, 40)); cornerRadius = 14f; setStroke(2, gold)
+                }
+                isFocusable = true; setOnClickListener { action() }
+            }
+            nav.addView(b, LinearLayout.LayoutParams(0, 76, 1f).apply { setMargins(5, 2, 5, 2) })
         }
-        button("Beranda") { home() }
-        button("Doa") { show("DOA HARIAN", doa) }
-        button("Dzikir") { show("DZIKIR PAGI & PETANG", dzikir) }
-        button("Hadis") { show("HADIS SAHIH", hadis) }
-        button("Lokasi") { locationDialog() }
-        root.addView(nav)
-        val scroll = ScrollView(this)
-        detail = label(19f, 0xFFECEFF1.toInt())
-        scroll.addView(detail)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        navButton("☀  DOA", "Doa sehari-hari") { show("DOA HARIAN", doa) }
+        navButton("۞  DZIKIR", "Pagi & petang") { show("DZIKIR PAGI & PETANG", dzikir) }
+        navButton("▤  HADIS", "Hadis pilihan") { show("HADIS SAHIH", hadis) }
+        navButton("⌖  LOKASI", "Atur lokasi") { locationDialog() }
+        navButton("⌘  BERANDA", "Kembali") { home() }
+        root.addView(nav, LinearLayout.LayoutParams(-1, 84))
+
+        detailPanel = panel(Color.rgb(3, 27, 30))
+        detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
+        detailPanel.addView(detail)
+        root.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
         setContentView(root)
         home(); updateClock(); h.post(tick)
     }
 
+    private fun sixty() =  sixtyFloat()
+    private fun sixtyFloat() =  sixtyValue()
+    private fun sixtyValue() =   sixtyNum()
+    private fun sixtyNum() =   sixtyFinal()
+    private fun sixtyFinal() =   sixtySize()
+    private fun sixtySize() =  56f
+
     override fun onDestroy() { h.removeCallbacks(tick); super.onDestroy() }
 
     private fun home() {
-        detail.text = "Gunakan tombol arah dan OK pada remote TV untuk memilih menu.\n\nJadwal dihitung dari koordinat dan tanggal perangkat. Hasil hisab merupakan perkiraan dan perlu dicocokkan dengan jadwal resmi daerah."
+        detail.text = "Jadwal shalat merupakan perkiraan hisab dari koordinat dan tanggal perangkat. Silakan cocokkan dengan jadwal resmi Kementerian Agama setempat."
     }
-    private fun show(title: String, body: String) { detail.text = "$title\n\n$body" }
+    private fun show(title: String, body: String) { detail.text = "$title\n$body" }
 
     private fun locationDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20, 8, 20, 8) }
@@ -95,21 +170,38 @@ class MainActivity : Activity() {
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + " • " + city
         val t = prayerTimes(Calendar.getInstance())
-        val names = listOf("Subuh", "Terbit", "Zuhur", "Asar", "Magrib", "Isya")
-        times.text = names.zip(t).joinToString("       ") { pair -> pair.first + "\n" + fmt(pair.second) }
+        val names = listOf("SUBUH", "TERBIT", "ZUHUR", "ASAR", "MAGRIB", "ISYA")
+        prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
         val ids = listOf(0, 2, 3, 4, 5)
-        val prayers = listOf("Subuh", "Zuhur", "Asar", "Magrib", "Isya")
+        val prayers = listOf("SUBUH", "ZUHUR", "ASAR", "MAGRIB", "ISYA")
         var ix = ids.indexOfFirst { t[it] > n }
         val remain: Double
         if (ix < 0) { ix = 0; remain = 1440.0 - n + t[0] } else remain = t[ids[ix]] - n
         val seconds = (remain * 60).toInt().coerceAtLeast(0)
-        countdown.text = "MENUJU " + prayers[ix].uppercase(Locale("id", "ID")) +
-            " • %02d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        countdown.text = "%s\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        names.forEachIndexed { index, name ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    setColor(if (index == ids[ix]) Color.rgb(9, 77, 48) else Color.rgb(4, 25, 29))
+                    cornerRadius = 14f; setStroke(2, if (index == ids[ix]) gold else Color.rgb(87, 112, 103))
+                }
+                setPadding(4, 12, 4, 12)
+            }
+            val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
+            card.addView(TextView(this).apply { text = symbol; textSize = 27f; gravity = Gravity.CENTER; setTextColor(gold) })
+            card.addView(TextView(this).apply { text = name; textSize = 13f; gravity = Gravity.CENTER; setTextColor(cream); setTypeface(null, Typeface.BOLD) })
+            card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 21f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
+            card.addView(TextView(this).apply {
+                text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
+                textSize = 10f; gravity = Gravity.CENTER; setTextColor(gold)
+            })
+            prayerRow.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(4, 2, 4, 2) })
+        }
     }
 
-    // Pendekatan astronomis: Subuh -18°, Isya -17.5°, Asar faktor 1.
     private fun prayerTimes(c: Calendar): List<Double> {
         val d = c.get(Calendar.DAY_OF_YEAR)
         val days = if (c.getActualMaximum(Calendar.DAY_OF_YEAR) == 366) 366.0 else 365.0
@@ -142,9 +234,7 @@ Alhamdulillaahil-ladzi ahyaanaa ba'da maa amaatanaa wa ilaihin-nusyuur. (HR. Buk
 • Al-Ikhlas, Al-Falaq, dan An-Naas masing-masing 3 kali.
 • Sayyidul istighfar.
 • Subhanallahi wa bihamdihi 100 kali.
-• Bismillaahil-ladzi laa yadhurru ma'asmihi syai'un fil-ardhi wa laa fis-samaa'i wa huwas-samii'ul-'aliim 3 kali.
-
-Catatan: bacaan lengkap beserta teks Arab dan rujukan akan dilengkapi pada tahap berikutnya."""
+• Bismillaahil-ladzi laa yadhurru ma'asmihi syai'un fil-ardhi wa laa fis-samaa'i wa huwas-samii'ul-'aliim 3 kali."""
     private val hadis = """Rasulullah ﷺ bersabda:
 “Amalan yang paling dicintai Allah adalah amalan yang kontinu meskipun sedikit.”
 (HR. Bukhari no. 6464 dan Muslim no. 783 — sahih)
