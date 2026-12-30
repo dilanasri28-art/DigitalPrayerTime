@@ -739,8 +739,7 @@ class MainActivity : Activity() {
             ids.forEach { timeIndex ->
                 val reminderMinute = ((t[timeIndex].toInt() - preAdhanMinutes) % 1440 + 1440) % 1440
                 val reminderKey = "pre_adhan_played_${dateKey}_$timeIndex"
-                if (nowMinute == reminderMinute && calNow.get(Calendar.SECOND) == 0 &&
-                    !p.getBoolean(reminderKey, false)) {
+                if (nowMinute == reminderMinute && !p.getBoolean(reminderKey, false)) {
                     p.edit().putBoolean(reminderKey, true).apply()
                     playPreAdhanTone()
                 }
