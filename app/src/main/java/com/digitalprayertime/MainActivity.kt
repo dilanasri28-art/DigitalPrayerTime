@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private var city = "Lajonga"
     private lateinit var clock: TextView
     private lateinit var date: TextView
+    private lateinit var hijriDateText: TextView
     private lateinit var qiyamTime: TextView
     private lateinit var countdown: TextView
     private lateinit var prayerRow: LinearLayout
@@ -150,7 +151,8 @@ class MainActivity : Activity() {
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
-            center.addView(text(hijriDate(now), 14f, gold, true))
+            hijriDateText = text("", 14f, gold, true)
+            center.addView(hijriDateText)
             center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
             hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
             val quote = panel(Color.rgb(7, 30, 40))
@@ -694,6 +696,7 @@ class MainActivity : Activity() {
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
         val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة (Jumu’ah)" else ""
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
+        hijriDateText.text = hijriDate(now)
         val calNow = Calendar.getInstance()
         val t = prayerTimes(calNow)
         val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
