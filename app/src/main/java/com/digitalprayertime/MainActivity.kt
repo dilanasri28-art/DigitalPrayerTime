@@ -3,6 +3,7 @@ package com.digitalprayertime
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.Build
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
@@ -38,6 +39,7 @@ class MainActivity : Activity() {
     private var city = "Lajonga"
     private lateinit var clock: TextView
     private lateinit var date: TextView
+    private lateinit var qiyamTime: TextView
     private lateinit var countdown: TextView
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
@@ -148,6 +150,7 @@ class MainActivity : Activity() {
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
+            center.addView(text(hijriDate(now), 14f, gold, true))
             center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
             hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
             val quote = panel(Color.rgb(7, 30, 40))
@@ -171,6 +174,8 @@ class MainActivity : Activity() {
             countdown = text("", 27f, gold, true)
             countPanel.addView(countdown)
             countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
+            qiyamTime = text("QIYAM • --:--", 18f, cream, true)
+            countPanel.addView(qiyamTime)
             schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
             dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 154).apply {
                 setMargins(0, 5, 0, 5)
@@ -691,6 +696,9 @@ class MainActivity : Activity() {
         date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
         val calNow = Calendar.getInstance()
         val t = prayerTimes(calNow)
+        val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
+        val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
+        qiyamTime.text = "QIYAM • ${fmt(qiyamMinute)}"
         val names = listOf("SHUBUH", "SYURUQ", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
@@ -868,6 +876,43 @@ class MainActivity : Activity() {
                 p.edit().putInt("iqomah_minutes", value).apply()
             }
             .show()
+    }
+
+    // Offline Hijri display. Android ICU uses Umm al-Qura on API 24+;
+    // API 23 falls back to the tabular Islamic calendar.
+    private fun hijriDate(dateValue: Date): String {
+        val months = arrayOf("Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir",
+            "Jumadil Awal", "Jumadil Akhir", "Rajab", "Syaban", "Ramadan",
+            "Syawal", "Zulkaidah", "Zulhijah")
+        val day: Int
+        val month: Int
+        val year: Int
+        if (Build.VERSION.SDK_INT >= 24) {
+            val islamic = android.icu.util.IslamicCalendar()
+            islamic.time = dateValue
+            day = islamic.get(Calendar.DAY_OF_MONTH)
+            month = islamic.get(Calendar.MONTH)
+            year = islamic.get(Calendar.YEAR)
+        } else {
+            val g = Calendar.getInstance().apply { time = dateValue }
+            val gy = g.get(Calendar.YEAR)
+            val gm = g.get(Calendar.MONTH) + 1
+            val gd = g.get(Calendar.DAY_OF_MONTH)
+            val a = (14 - gm) / 12
+            val y = gy + 4800 - a
+            val m = gm + 12 * a - 3
+            val jd = gd + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400 - 32045
+            var l = jd - 1948440 + 10632
+            val n = (l - 1) / 10631
+            l = l - 10631 * n + 354
+            val j = (10985 - l) / 5316 * (50 * l) / 17719 + (l / 5670) * (43 * l) / 15238
+            l = l - (30 - j) / 15 * (17719 * j) / 50 - j / 16 * (15238 * j) / 43 + 29
+            val mm = (24 * l) / 709
+            day = (l - (709 * mm) / 24).toInt()
+            month = (mm - 1).toInt()
+            year = (30 * n + j - 30).toInt()
+        }
+        return "$day ${months[month.coerceIn(0, 11)]} $year H"
     }
 
     private fun prayerTimes(c: Calendar): List<Double> {
