@@ -277,7 +277,7 @@ class MainActivity : Activity() {
                 val scrollDashboard = ScrollView(this).apply {
                     isFillViewport = true
                     clipToPadding = false
-                    addView(dashboard, ScrollView.LayoutParams(-1, -2))
+                    addView(dashboard, ViewGroup.LayoutParams(-1, -2))
                 }
                 root.addView(scrollDashboard, FrameLayout.LayoutParams(-1, -1))
             } else {
