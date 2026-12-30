@@ -290,15 +290,17 @@ class MainActivity : Activity() {
     private fun sixtyFinal() =   sixtySize()
     private fun sixtySize() =  56f
 
+    // Cari tombol/menu terdalam lebih dahulu. Jangan memberi fokus ke
+    // lapisan overlay (FrameLayout) karena overlay tidak menjalankan fitur.
     private fun firstFocusable(view: View): View? {
-        if (view.isFocusable && view.visibility == View.VISIBLE) return view
+        if (view.visibility != View.VISIBLE) return null
         if (view is android.view.ViewGroup) {
             for (i in 0 until view.childCount) {
                 val found = firstFocusable(view.getChildAt(i))
                 if (found != null) return found
             }
         }
-        return null
+        return if (view.isFocusable && view.isEnabled) view else null
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
