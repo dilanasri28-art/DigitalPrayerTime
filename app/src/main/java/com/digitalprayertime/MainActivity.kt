@@ -794,9 +794,20 @@ class MainActivity : Activity() {
             setOnClickListener { playAdhan() }
         }
         box.addView(test)
+        // Bungkus seluruh pengaturan dalam ScrollView agar baris MAGHRIB
+        // dan ISYA tidak terpotong pada layar TV berukuran kecil.
+        val audioScroll = ScrollView(this).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = true
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            addView(box, ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT
+            ))
+        }
         AlertDialog.Builder(this)
             .setTitle("PENGATURAN ADZAN & IQOMAH")
-            .setView(box)
+            .setView(audioScroll)
             .setNegativeButton("TUTUP", null)
             .setPositiveButton("SIMPAN") { _, _ ->
                 val value = minutes.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 10
