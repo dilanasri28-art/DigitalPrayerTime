@@ -577,6 +577,13 @@ class MainActivity : Activity() {
     }
 
     private fun quranDialog() {
+        val noteStatus = TextView(this).apply {
+            text = "Memuat Al-Qur’an… TV harus tersambung ke internet."
+            textSize = 13f
+            setTextColor(cream)
+            gravity = Gravity.CENTER
+            setPadding(8, 4, 8, 8)
+        }
         val web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -611,13 +618,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(8, 10, 8, 10)
             setTypeface(null, Typeface.BOLD)
-        }
-        val noteStatus = TextView(this).apply {
-            text = "Memuat Al-Qur’an… TV harus tersambung ke internet."
-            textSize = 13f
-            setTextColor(cream)
-            gravity = Gravity.CENTER
-            setPadding(8, 4, 8, 8)
         }
         box.addView(heading)
         box.addView(noteStatus)
