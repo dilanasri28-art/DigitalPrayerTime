@@ -187,7 +187,7 @@ class MainActivity : Activity() {
                 setPadding(5, 5, 5, 5)
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-            schedule.addView(prayerRow, if (isPhoneLayout) LinearLayout.LayoutParams(-1, 92)
+            schedule.addView(prayerRow, if (isPhoneLayout) LinearLayout.LayoutParams(-1, 164)
                 else LinearLayout.LayoutParams(0, -1, 2.2f))
             val countPanel = panel(Color.rgb(2, 28, 27))
             countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
@@ -807,7 +807,18 @@ class MainActivity : Activity() {
             }
             countdown.text = "%s\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
         }
+        val phoneLayout = BuildConfig.DEVICE_LAYOUT == "phone"
+        prayerRow.removeAllViews()
+        prayerRow.orientation = if (phoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        var phonePrayerLine: LinearLayout? = null
         names.forEachIndexed { index, name ->
+            if (phoneLayout && index % 3 == 0) {
+                phonePrayerLine = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                }
+                prayerRow.addView(phonePrayerLine, LinearLayout.LayoutParams(-1, 82))
+            }
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
@@ -832,7 +843,10 @@ class MainActivity : Activity() {
                 text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
                 textSize = 8f; gravity = Gravity.CENTER; setTextColor(gold)
             })
-            prayerRow.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(4, 2, 4, 2) })
+            val targetRow = if (phoneLayout) phonePrayerLine else prayerRow
+            targetRow?.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                setMargins(if (phoneLayout) 2 else 4, 2, if (phoneLayout) 2 else 4, 2)
+            })
         }
     }
 
