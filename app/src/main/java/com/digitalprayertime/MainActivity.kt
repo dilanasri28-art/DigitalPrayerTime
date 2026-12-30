@@ -581,7 +581,22 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
             setBackgroundColor(Color.rgb(3, 27, 30))
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                    noteStatus.text = "Memuat Al-Qur’an… TV harus tersambung ke internet."
+                }
+                override fun onPageFinished(view: WebView, url: String) {
+                    noteStatus.text = "Gunakan tombol arah remote untuk memilih surah dan ayat."
+                }
+                override fun onReceivedError(view: WebView, request: android.webkit.WebResourceRequest, error: android.webkit.WebResourceError) {
+                    if (request.isForMainFrame) {
+                        noteStatus.text = "Al-Qur’an online tidak dapat dimuat. Periksa Wi-Fi/internet TV, lalu tutup dan buka kembali."
+                    }
+                }
+            }
             loadUrl("https://quran.com")
         }
         val box = LinearLayout(this).apply {
@@ -597,15 +612,15 @@ class MainActivity : Activity() {
             setPadding(8, 10, 8, 10)
             setTypeface(null, Typeface.BOLD)
         }
-        val note = TextView(this).apply {
-            text = "Mode baca dan tampilan mushaf tersedia melalui pembaca Al-Qur’an."
-            textSize = 12f
+        val noteStatus = TextView(this).apply {
+            text = "Memuat Al-Qur’an… TV harus tersambung ke internet."
+            textSize = 13f
             setTextColor(cream)
             gravity = Gravity.CENTER
             setPadding(8, 4, 8, 8)
         }
         box.addView(heading)
-        box.addView(note)
+        box.addView(noteStatus)
         box.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         val dialog = AlertDialog.Builder(this)
             .setView(box)
@@ -620,7 +635,35 @@ class MainActivity : Activity() {
     private fun home() {
         detail.text = "Jadwal shalat merupakan perkiraan hisab dari koordinat dan tanggal perangkat. Silakan cocokkan dengan jadwal resmi Kementerian Agama setempat."
     }
-    private fun show(title: String, body: String) { detail.text = "$title\n$body" }
+    private fun show(title: String, body: String) {
+        val content = TextView(this).apply {
+            text = body
+            textSize = 19f
+            setTextColor(cream)
+            setPadding(28, 22, 28, 22)
+            setLineSpacing(8f, 1.12f)
+            gravity = Gravity.START
+            isFocusable = true
+            isFocusableInTouchMode = true
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            isFocusable = true
+            isFocusableInTouchMode = true
+            addView(content, ScrollView.LayoutParams(-1, -2))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(scroll)
+            .setPositiveButton("TUTUP", null)
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.78f).toInt(),
+            (resources.displayMetrics.heightPixels * 0.78f).toInt()
+        )
+        scroll.requestFocus()
+    }
 
     private fun locationDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20, 8, 20, 8) }
