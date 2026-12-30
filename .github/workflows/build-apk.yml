@@ -1,4 +1,4 @@
-name: Build Mihrab TV Konter Digital
+name: Build Mihrab TV and HP
 
 'on':
   workflow_dispatch:
@@ -29,23 +29,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build repository Android project
-        run: gradle --no-daemon clean assembleDebug
-      - name: Verify APK output
+      - name: Build both APK variants
+        run: gradle --no-daemon clean assembleTvDebug assemblePhoneDebug
+      - name: Verify APK outputs
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          echo "APK_BYTES=$(stat -c '%s' "$APK")"
-          file "$APK"
-          $ANDROID_HOME/build-tools/35.0.0/aapt dump badging "$APK" | head -n 12
-          unzip -l "$APK" | head -n 35
-      - name: Rename APK with build number
+          TV_APK="app/build/outputs/apk/tv/debug/app-tv-debug.apk"
+          HP_APK="app/build/outputs/apk/phone/debug/app-phone-debug.apk"
+          test -s "$TV_APK"
+          test -s "$HP_APK"
+          echo "TV APK bytes: $(stat -c '%s' "$TV_APK")"
+          echo "HP APK bytes: $(stat -c '%s' "$HP_APK")"
+          $ANDROID_HOME/build-tools/35.0.0/aapt dump badging "$TV_APK" | head -n 4
+          $ANDROID_HOME/build-tools/35.0.0/aapt dump badging "$HP_APK" | head -n 4
+      - name: Rename APK files
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          mv "$APK" "app/build/outputs/apk/debug/Mihrab-TV-Build-${GITHUB_RUN_NUMBER}.apk"
-      - name: Upload named APK
+          cp app/build/outputs/apk/tv/debug/app-tv-debug.apk "Mihrab-TV-Build-${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/phone/debug/app-phone-debug.apk "Mihrab-HP-Build-${GITHUB_RUN_NUMBER}.apk"
+      - name: Upload Mihrab TV APK
         uses: actions/upload-artifact@v4
         with:
           name: Mihrab-TV-Build-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/Mihrab-TV-Build-${{ github.run_number }}.apk
+          path: Mihrab-TV-Build-${{ github.run_number }}.apk
+          if-no-files-found: error
+      - name: Upload Mihrab HP APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mihrab-HP-Build-${{ github.run_number }}
+          path: Mihrab-HP-Build-${{ github.run_number }}.apk
           if-no-files-found: error
