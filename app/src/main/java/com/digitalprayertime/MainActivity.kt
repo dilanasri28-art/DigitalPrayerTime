@@ -87,8 +87,9 @@ class MainActivity : Activity() {
                     .putString("city", city).apply()
             }
     
-            val isPhoneLayout = resources.configuration.smallestScreenWidthDp < 600 ||
-                resources.displayMetrics.heightPixels > resources.displayMetrics.widthPixels
+            val isPhoneLayout = BuildConfig.DEVICE_LAYOUT == "phone"
+            requestedOrientation = if (isPhoneLayout) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
             wallpaper = ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
