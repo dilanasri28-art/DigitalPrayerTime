@@ -14,6 +14,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -49,6 +51,8 @@ class MainActivity : Activity() {
     private lateinit var videoWallpaper: TextureView
     private var wallpaperPlayer: MediaPlayer? = null
     private var adhanPlayer: MediaPlayer? = null
+    private var iqomahAudioPlayer: MediaPlayer? = null
+    private var iqomahTone: ToneGenerator? = null
     // SharedPreferences must not be accessed while Activity fields are being initialized.
     private var iqomahEndMillis: Long = 0L
     private var iqomahDurationMinutes: Int = 10
@@ -375,6 +379,10 @@ class MainActivity : Activity() {
         h.removeCallbacks(hideFloatingMenu)
         try { adhanPlayer?.release() } catch (_: Exception) {}
         adhanPlayer = null
+        try { iqomahAudioPlayer?.release() } catch (_: Exception) {}
+        iqomahAudioPlayer = null
+        try { iqomahTone?.release() } catch (_: Exception) {}
+        iqomahTone = null
         try { remoteServer?.stop() } catch (_: Exception) {}
         try { wallpaperPlayer?.release() } catch (_: Exception) {}
         wallpaperPlayer = null
@@ -508,6 +516,15 @@ class MainActivity : Activity() {
             }.setNegativeButton("TUTUP", null).show()
     }
 
+    private fun pickIqomahAudio() {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(pick, 7206)
+    }
+
     private fun pickAdhan(prayerIndex: Int) {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -556,6 +573,13 @@ class MainActivity : Activity() {
         val uri = data?.data ?: return
         try {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (requestCode == 7206) {
+                p.edit().putString("iqomah_audio_uri", uri.toString())
+                    .putString("iqomah_audio_mode", "recording").apply()
+                Toast.makeText(this, "Rekaman iqomah berhasil dipilih", Toast.LENGTH_LONG).show()
+                adhanSettingsDialog()
+                return
+            }
             if (requestCode in 7201..7205) {
                 val prayerIndex = requestCode - 7201
                 p.edit().putString("adhan_uri_$prayerIndex", uri.toString()).apply()
@@ -727,6 +751,11 @@ class MainActivity : Activity() {
             val sec = (remainingIqomah / 1000L).toInt()
             countdown.text = "MENUJU IQOMAH\n%02d:%02d".format(sec / 60, sec % 60)
         } else if (iqomahEndMillis > 0L && nowMillis - iqomahEndMillis < 300_000L) {
+            val playedEnd = p.getLong("iqomah_audio_played_end", 0L)
+            if (playedEnd != iqomahEndMillis) {
+                p.edit().putLong("iqomah_audio_played_end", iqomahEndMillis).apply()
+                playIqomahAudio()
+            }
             countdown.text = "WAKTUNYA\nIQOMAH"
         } else {
             if (iqomahEndMillis > 0L) {
@@ -784,6 +813,57 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun playIqomahAudio(modeOverride: String? = null, preview: Boolean = false) {
+        val mode = modeOverride ?: p.getString("iqomah_audio_mode", "off") ?: "off"
+        when (mode) {
+            "tone" -> {
+                try {
+                    iqomahTone?.release()
+                    val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
+                    iqomahTone = tone
+                    tone.startTone(ToneGenerator.TONE_PROP_BEEP, if (preview) 1000 else 1800)
+                    h.postDelayed({
+                        try { tone.release() } catch (_: Exception) {}
+                        if (iqomahTone === tone) iqomahTone = null
+                    }, if (preview) 1200L else 2000L)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Nada iqomah tidak dapat diputar", Toast.LENGTH_SHORT).show()
+                }
+            }
+            "recording" -> {
+                val uri = p.getString("iqomah_audio_uri", null)
+                if (uri.isNullOrBlank()) {
+                    if (preview) Toast.makeText(this, "Pilih rekaman iqomah terlebih dahulu", Toast.LENGTH_LONG).show()
+                    return
+                }
+                try {
+                    iqomahAudioPlayer?.release()
+                    val player = MediaPlayer()
+                    iqomahAudioPlayer = player
+                    player.setAudioStreamType(AudioManager.STREAM_MUSIC)
+                    player.setDataSource(this, Uri.parse(uri))
+                    player.setOnPreparedListener { it.start() }
+                    player.setOnCompletionListener {
+                        it.release()
+                        if (iqomahAudioPlayer === it) iqomahAudioPlayer = null
+                    }
+                    player.setOnErrorListener { mp, _, _ ->
+                        mp.release()
+                        if (iqomahAudioPlayer === mp) iqomahAudioPlayer = null
+                        if (preview) Toast.makeText(this, "Rekaman tidak dapat diputar", Toast.LENGTH_LONG).show()
+                        true
+                    }
+                    player.prepareAsync()
+                } catch (_: Exception) {
+                    try { iqomahAudioPlayer?.release() } catch (_: Exception) {}
+                    iqomahAudioPlayer = null
+                    if (preview) Toast.makeText(this, "Rekaman tidak dapat dibuka", Toast.LENGTH_LONG).show()
+                }
+            }
+            else -> if (preview) Toast.makeText(this, "Audio iqomah sedang nonaktif", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun beginIqomahCountdown(prayerIndex: Int) {
         iqomahEndMillis = System.currentTimeMillis() + iqomahDurationMinutes * 60_000L
         p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
@@ -805,6 +885,53 @@ class MainActivity : Activity() {
             textSize = 20f
         }
         box.addView(minutes)
+        box.addView(TextView(this).apply {
+            text = "Audio iqomah saat hitung mundur selesai"
+            textSize = 16f
+            setTextColor(gold)
+            setPadding(0, 14, 0, 5)
+        })
+        val iqomahMode = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        listOf("off" to "Nonaktif", "tone" to "Nada penanda iqomah",
+            "recording" to "Rekaman suara iqomah").forEach { (value, label) ->
+            iqomahMode.addView(RadioButton(this).apply {
+                text = label
+                tag = value
+                id = View.generateViewId()
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setTextColor(Color.WHITE)
+                isChecked = p.getString("iqomah_audio_mode", "off") == value
+            })
+        }
+        box.addView(iqomahMode)
+        box.addView(TextView(this).apply {
+            text = if (p.getString("iqomah_audio_uri", null).isNullOrBlank())
+                "Belum ada rekaman dipilih" else "Rekaman iqomah sudah dipilih"
+            textSize = 13f
+            setTextColor(muted)
+            setPadding(4, 2, 4, 4)
+        })
+        val iqomahActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        iqomahActions.addView(Button(this).apply {
+            text = "PILIH REKAMAN"
+            isAllCaps = false
+            setOnClickListener { pickIqomahAudio() }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        iqomahActions.addView(Button(this).apply {
+            text = "TES PILIHAN"
+            isAllCaps = false
+            setOnClickListener {
+                val radio = iqomahMode.findViewById<RadioButton>(iqomahMode.checkedRadioButtonId)
+                playIqomahAudio(radio?.tag?.toString() ?: "off", true)
+            }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        box.addView(iqomahActions)
+        box.addView(TextView(this).apply {
+            text = "Rekaman dipilih dari file di TV/USB dan dapat diputar tanpa internet."
+            textSize = 12f
+            setTextColor(muted)
+        })
         box.addView(TextView(this).apply { text = "Volume audio adzan"; textSize = 16f })
         val volume = SeekBar(this).apply {
             max = 100
@@ -876,7 +1003,10 @@ class MainActivity : Activity() {
             .setPositiveButton("SIMPAN") { _, _ ->
                 val value = minutes.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 10
                 iqomahDurationMinutes = value
-                p.edit().putInt("iqomah_minutes", value).apply()
+                val radio = iqomahMode.findViewById<RadioButton>(iqomahMode.checkedRadioButtonId)
+                val mode = radio?.tag?.toString() ?: "off"
+                p.edit().putInt("iqomah_minutes", value)
+                    .putString("iqomah_audio_mode", mode).apply()
             }
             .show()
     }
