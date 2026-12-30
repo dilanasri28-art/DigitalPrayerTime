@@ -15,6 +15,7 @@ import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.KeyEvent
 import android.view.Surface
 import android.view.TextureView
@@ -650,7 +651,7 @@ class MainActivity : Activity() {
             isFillViewport = true
             isFocusable = true
             isFocusableInTouchMode = true
-            addView(content, ScrollView.LayoutParams(-1, -2))
+            addView(content, ViewGroup.LayoutParams(-1, -2))
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
