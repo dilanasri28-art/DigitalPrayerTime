@@ -87,6 +87,8 @@ class MainActivity : Activity() {
                     .putString("city", city).apply()
             }
     
+            val isPhoneLayout = resources.configuration.smallestScreenWidthDp < 600 ||
+                resources.displayMetrics.heightPixels > resources.displayMetrics.widthPixels
             val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
             wallpaper = ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
@@ -114,8 +116,9 @@ class MainActivity : Activity() {
             }
             val dashboard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(34, 18, 34, 16)
+                gravity = if (isPhoneLayout) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.CENTER
+                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 18,
+                    if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 86 else 16)
                 background = null
             }
             fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
@@ -138,18 +141,22 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = "Logo Mihrab TV"
             }
-            dashboard.addView(brandMark, LinearLayout.LayoutParams(58, 58))
-            dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", 25f, gold, true),
-                LinearLayout.LayoutParams(-1, 42))
-            dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", 12f, muted),
-                LinearLayout.LayoutParams(-1, 28))
-    
-            val hero = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 58, if (isPhoneLayout) 44 else 58))
+            dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", if (isPhoneLayout) 19f else 25f, gold, true),
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 42))
+            dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", if (isPhoneLayout) 9f else 12f, muted),
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 28))
+
+            val hero = LinearLayout(this).apply {
+                orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
             val location = panel(Color.rgb(7, 30, 40))
             location.addView(text("⌖  LOKASI", 15f, gold, true))
             location.addView(text(city, 17f, cream, true))
             location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, muted))
-            hero.addView(location, LinearLayout.LayoutParams(0, 100, 1.1f))
+            hero.addView(location, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
+                else LinearLayout.LayoutParams(0, 100, 1.1f))
             val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
             clock = text("--:--:--",  sixty(), Color.WHITE, true)
             center.addView(clock)
@@ -158,23 +165,29 @@ class MainActivity : Activity() {
             hijriDateText = text("", 14f, gold, true)
             center.addView(hijriDateText)
             center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
-            hero.addView(center, LinearLayout.LayoutParams(0, 145, 2.4f))
+            hero.addView(center, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
+                else LinearLayout.LayoutParams(0, 145, 2.4f))
             val quote = panel(Color.rgb(7, 30, 40))
             quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
             quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
             quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
-            hero.addView(quote, LinearLayout.LayoutParams(0, 100, 1.1f))
-            dashboard.addView(hero, LinearLayout.LayoutParams(-1, 155))
-    
+            hero.addView(quote, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
+                else LinearLayout.LayoutParams(0, 100, 1.1f))
+            dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 8, 0, 8)
+            } else LinearLayout.LayoutParams(-1, 155))
+
             val schedule = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+                orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
                 }
                 setPadding(5, 5, 5, 5)
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-            schedule.addView(prayerRow, LinearLayout.LayoutParams(0, -1, 2.2f))
+            schedule.addView(prayerRow, if (isPhoneLayout) LinearLayout.LayoutParams(-1, 92)
+                else LinearLayout.LayoutParams(0, -1, 2.2f))
             val countPanel = panel(Color.rgb(2, 28, 27))
             countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
             countdown = text("", 27f, gold, true)
@@ -182,8 +195,11 @@ class MainActivity : Activity() {
             countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
             qiyamTime = text("QIYAM • --:--", 18f, cream, true)
             countPanel.addView(qiyamTime)
-            schedule.addView(countPanel, LinearLayout.LayoutParams(0, -1, 1.0f))
-            dashboard.addView(schedule, LinearLayout.LayoutParams(-1, 154).apply {
+            schedule.addView(countPanel, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
+                else LinearLayout.LayoutParams(0, -1, 1.0f))
+            dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 5, 0, 5)
+            } else LinearLayout.LayoutParams(-1, 154).apply {
                 setMargins(0, 5, 0, 5)
             })
     
@@ -196,7 +212,8 @@ class MainActivity : Activity() {
             val menuPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(18, 18, 18, 18)
+                setPadding(if (isPhoneLayout) 8 else 18, if (isPhoneLayout) 8 else 18,
+                    if (isPhoneLayout) 8 else 18, if (isPhoneLayout) 8 else 18)
                 background = GradientDrawable().apply {
                     setColor(Color.rgb(4, 25, 31))
                     cornerRadius = 24f
@@ -210,7 +227,7 @@ class MainActivity : Activity() {
                     val parts = item.first.split("|", limit = 2)
                     val b = Button(this).apply {
                         text = parts[0] + "\\n" + (parts.getOrNull(1) ?: "")
-                        textSize = 14f
+                        textSize = if (isPhoneLayout) 10f else 14f
                         isAllCaps = false
                         gravity = Gravity.CENTER
                         setTextColor(cream)
@@ -235,9 +252,11 @@ class MainActivity : Activity() {
                             item.second()
                         }
                     }
-                    row.addView(b, LinearLayout.LayoutParams(0, 88, 1f).apply { setMargins(6, 6, 6, 6) })
+                    row.addView(b, LinearLayout.LayoutParams(0, if (isPhoneLayout) 72 else 88, 1f).apply {
+                        setMargins(if (isPhoneLayout) 3 else 6, 4, if (isPhoneLayout) 3 else 6, 4)
+                    })
                 }
-                menuPanel.addView(row, LinearLayout.LayoutParams(-1, 100))
+                menuPanel.addView(row, LinearLayout.LayoutParams(-1, if (isPhoneLayout) 80 else 100))
             }
             addMenuRow("الأدعية|DOA HARIAN" to { show("DOA HARIAN", doa) },
                 "الأذكار|DZIKIR" to { show("DZIKIR PAGI & PETANG", dzikir) },
@@ -248,12 +267,22 @@ class MainActivity : Activity() {
             addMenuRow("الخلفية|WALLPAPER" to { wallpaperDialog() },
                 "تحكم الهاتف|REMOTE HP" to { remoteDialog() },
                 "الأذان والإقامة|ADZAN & IQOMAH" to { adhanSettingsDialog() })
-            nav.addView(menuPanel, FrameLayout.LayoutParams((resources.displayMetrics.widthPixels * 0.82f).toInt(), -2, Gravity.CENTER))
+            nav.addView(menuPanel, FrameLayout.LayoutParams(
+                (resources.displayMetrics.widthPixels * (if (isPhoneLayout) 0.94f else 0.82f)).toInt(), -2, Gravity.CENTER))
             nav.visibility = View.GONE
             floatingMenu = nav
             root.addView(videoWallpaper, FrameLayout.LayoutParams(-1, -1))
             root.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
-            root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+            if (isPhoneLayout) {
+                val scrollDashboard = ScrollView(this).apply {
+                    isFillViewport = true
+                    clipToPadding = false
+                    addView(dashboard, ScrollView.LayoutParams(-1, -2))
+                }
+                root.addView(scrollDashboard, FrameLayout.LayoutParams(-1, -1))
+            } else {
+                root.addView(dashboard, FrameLayout.LayoutParams(-1, -1))
+            }
             root.addView(nav, FrameLayout.LayoutParams(-1, -1))
             val menuToggle = Button(this).apply {
                 text = "☰  MENU"
@@ -274,8 +303,10 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            root.addView(menuToggle, FrameLayout.LayoutParams(150, 58, Gravity.BOTTOM or Gravity.END).apply {
-                setMargins(0, 0, 24, 12)
+            root.addView(menuToggle, FrameLayout.LayoutParams(
+                if (isPhoneLayout) 124 else 150, if (isPhoneLayout) 48 else 58,
+                Gravity.BOTTOM or Gravity.END).apply {
+                setMargins(0, 0, if (isPhoneLayout) 12 else 24, 12)
             })
     
             detailPanel = panel(Color.rgb(3, 27, 30))
