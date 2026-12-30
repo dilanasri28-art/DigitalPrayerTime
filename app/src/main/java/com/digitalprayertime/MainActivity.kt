@@ -734,6 +734,18 @@ class MainActivity : Activity() {
         val prayers = listOf("SHUBUH", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         val nowMinute = calNow.get(Calendar.HOUR_OF_DAY) * 60 + calNow.get(Calendar.MINUTE)
         val dateKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(calNow.time)
+        val preAdhanMinutes = p.getInt("pre_adhan_minutes", 0)
+        if (preAdhanMinutes > 0) {
+            ids.forEach { timeIndex ->
+                val reminderMinute = ((t[timeIndex].toInt() - preAdhanMinutes) % 1440 + 1440) % 1440
+                val reminderKey = "pre_adhan_played_${dateKey}_$timeIndex"
+                if (nowMinute == reminderMinute && calNow.get(Calendar.SECOND) == 0 &&
+                    !p.getBoolean(reminderKey, false)) {
+                    p.edit().putBoolean(reminderKey, true).apply()
+                    playPreAdhanTone()
+                }
+            }
+        }
         ids.forEachIndexed { prayerIndex, timeIndex ->
             val key = "adhan_played_${dateKey}_$timeIndex"
             if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
@@ -813,6 +825,17 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun playPreAdhanTone(preview: Boolean = false) {
+        try {
+            val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
+            tone.startTone(ToneGenerator.TONE_PROP_ACK, if (preview) 1200 else 2200)
+            h.postDelayed({ try { tone.release() } catch (_: Exception) {} },
+                if (preview) 1400L else 2400L)
+        } catch (_: Exception) {
+            if (preview) Toast.makeText(this, "Bunyi pengingat tidak dapat diputar", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun playIqomahAudio(modeOverride: String? = null, preview: Boolean = false) {
         val mode = modeOverride ?: p.getString("iqomah_audio_mode", "off") ?: "off"
         when (mode) {
@@ -885,6 +908,36 @@ class MainActivity : Activity() {
             textSize = 20f
         }
         box.addView(minutes)
+        box.addView(TextView(this).apply {
+            text = "Pengingat bunyi sebelum adzan"
+            textSize = 16f
+            setTextColor(gold)
+            setPadding(0, 14, 0, 5)
+        })
+        val preAdhanGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        listOf(0 to "Nonaktif", 10 to "10 menit sebelum adzan",
+            15 to "15 menit sebelum adzan", 30 to "30 menit sebelum adzan").forEach { (value, label) ->
+            preAdhanGroup.addView(RadioButton(this).apply {
+                text = label
+                tag = value
+                id = View.generateViewId()
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setTextColor(Color.WHITE)
+                isChecked = p.getInt("pre_adhan_minutes", 0) == value
+            })
+        }
+        box.addView(preAdhanGroup)
+        box.addView(Button(this).apply {
+            text = "TES BUNYI PENGINGAT"
+            isAllCaps = false
+            setOnClickListener { playPreAdhanTone(true) }
+        })
+        box.addView(TextView(this).apply {
+            text = "Pengingat berbunyi otomatis sekali untuk setiap waktu shalat dan bekerja offline."
+            textSize = 12f
+            setTextColor(muted)
+        })
         box.addView(TextView(this).apply {
             text = "Audio iqomah saat hitung mundur selesai"
             textSize = 16f
@@ -1005,8 +1058,11 @@ class MainActivity : Activity() {
                 iqomahDurationMinutes = value
                 val radio = iqomahMode.findViewById<RadioButton>(iqomahMode.checkedRadioButtonId)
                 val mode = radio?.tag?.toString() ?: "off"
+                val preRadio = preAdhanGroup.findViewById<RadioButton>(preAdhanGroup.checkedRadioButtonId)
+                val preMinutes = (preRadio?.tag as? Int) ?: 0
                 p.edit().putInt("iqomah_minutes", value)
-                    .putString("iqomah_audio_mode", mode).apply()
+                    .putString("iqomah_audio_mode", mode)
+                    .putInt("pre_adhan_minutes", preMinutes).apply()
             }
             .show()
     }
