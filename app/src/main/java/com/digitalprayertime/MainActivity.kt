@@ -32,9 +32,9 @@ import kotlin.math.*
 class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private val p by lazy { getSharedPreferences("mihrab", MODE_PRIVATE) }
-    private var lat = -5.1477
-    private var lon = 119.4327
-    private var city = "Makassar"
+    private var lat = -4.045
+    private var lon = 119.884
+    private var city = "Lajonga"
     private lateinit var clock: TextView
     private lateinit var date: TextView
     private lateinit var countdown: TextView
@@ -66,9 +66,18 @@ class MainActivity : Activity() {
             // Load persisted values only after the Activity has an attached context.
             iqomahEndMillis = p.getLong("iqomah_end", 0L)
             iqomahDurationMinutes = p.getInt("iqomah_minutes", 10)
-            lat = p.getString("lat", "-5.1477")!!.toDoubleOrNull() ?: -5.1477
-            lon = p.getString("lon", "119.4327")!!.toDoubleOrNull() ?: 119.4327
-            city = p.getString("city", "Makassar") ?: "Makassar"
+            lat = p.getString("lat", "-4.045")!!.toDoubleOrNull() ?: -4.045
+            lon = p.getString("lon", "119.884")!!.toDoubleOrNull() ?: 119.884
+            city = p.getString("city", "Lajonga") ?: "Lajonga"
+            // Migrate the app's former built-in Makassar defaults to Lajonga.
+            if (city.equals("Makassar", ignoreCase = true) &&
+                abs(lat - (-5.1477)) < 0.0002 && abs(lon - 119.4327) < 0.0002) {
+                lat = -4.045
+                lon = 119.884
+                city = "Lajonga"
+                p.edit().putString("lat", "$lat").putString("lon", "$lon")
+                    .putString("city", city).apply()
+            }
     
             val root = FrameLayout(this).apply { keepScreenOn = true; isFocusableInTouchMode = true }
             wallpaper = ImageView(this).apply {
@@ -830,9 +839,17 @@ class MainActivity : Activity() {
         }
         val noon = 720.0 - 4.0*lon - eq + TimeZone.getDefault().rawOffset/60000.0
         val asrAlt = Math.toDegrees(atan(1.0/(1.0 + tan(abs(r-dec)))))
-        return listOf(noon-angle(-18.0), noon-angle(-0.833), noon+2.0,
-            noon+angle(asrAlt), noon+angle(-0.833), noon+angle(-17.5))
-            .map { ((it % 1440.0) + 1440.0) % 1440.0 }
+        // Kriteria hisab Kemenag RI: Subuh -20°, Isya -18°,
+        // terbit dan Magrib sekitar -1°, Asar Syafi'i (faktor 1).
+        // Ihtiyat: pembulatan ke menit berikutnya, lalu +2 menit
+        // untuk waktu shalat; terbit dikurangi 2 menit.
+        val raw = listOf(noon-angle(-20.0), noon-angle(-1.0), noon+2.0,
+            noon+angle(asrAlt), noon+angle(-1.0), noon+angle(-18.0))
+        return raw.mapIndexed { index, value ->
+            val roundedUp = ceil(value)
+            val adjusted = if (index == 1) roundedUp - 2.0 else roundedUp + 2.0
+            ((adjusted % 1440.0) + 1440.0) % 1440.0
+        }
     }
     private fun fmt(v: Double) = "%02d:%02d".format(v.toInt()/60, v.toInt()%60)
 
