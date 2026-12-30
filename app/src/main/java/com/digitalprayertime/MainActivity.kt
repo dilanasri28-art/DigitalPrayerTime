@@ -886,7 +886,7 @@ class MainActivity : Activity() {
         // terbit dan Magrib sekitar -1°, Asar Syafi'i (faktor 1).
         // Ihtiyat: pembulatan ke menit berikutnya, lalu +2 menit
         // untuk waktu shalat; terbit dikurangi 2 menit.
-        val raw = listOf(noon-angle(-20.0), noon-angle(-1.0), noon+2.0,
+        val raw = listOf(noon-angle(-20.0), noon-angle(-1.0), noon,
             noon+angle(asrAlt), noon+angle(-1.0), noon+angle(-18.0))
         return raw.mapIndexed { index, value ->
             val roundedUp = ceil(value)
