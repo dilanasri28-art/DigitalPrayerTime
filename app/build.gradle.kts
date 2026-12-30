@@ -23,13 +23,13 @@ android {
         create("tv") {
             dimension = "device"
             manifestPlaceholders["appName"] = "Mihrab TV"
-            buildConfigField("String", "DEVICE_LAYOUT", "\\"tv\\"")
+            buildConfigField("String", "DEVICE_LAYOUT", "\"tv\"")
         }
         create("phone") {
             dimension = "device"
             applicationIdSuffix = ".phone"
             manifestPlaceholders["appName"] = "Mihrab HP"
-            buildConfigField("String", "DEVICE_LAYOUT", "\\"phone\\"")
+            buildConfigField("String", "DEVICE_LAYOUT", "\"phone\"")
         }
     }
 
