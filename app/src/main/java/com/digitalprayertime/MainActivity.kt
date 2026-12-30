@@ -140,10 +140,10 @@ class MainActivity : Activity() {
             val brandMark = ImageView(this).apply {
                 setImageResource(R.drawable.mihrab_logo)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "Logo Mihrab TV"
+                contentDescription = if (isPhoneLayout) "Logo Mihrab HP" else "Logo Mihrab TV"
             }
             dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 58, if (isPhoneLayout) 44 else 58))
-            dashboard.addView(text("MIHRAB TV • KONTER DIGITAL", if (isPhoneLayout) 19f else 25f, gold, true),
+            dashboard.addView(text(if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV • KONTER DIGITAL", if (isPhoneLayout) 19f else 25f, gold, true),
                 LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 42))
             dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", if (isPhoneLayout) 9f else 12f, muted),
                 LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 28))
@@ -476,9 +476,9 @@ class MainActivity : Activity() {
                     <p>Masukkan PIN yang tampil di televisi. HP dan TV harus memakai Wi-Fi yang sama.</p>
                     <form action="/set" method="get">
                     <label>PIN pasangan</label><input id="pin" name="pin" inputmode="numeric" required maxlength="6" style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Nama lokasi</label><input name="city" value="Makassar" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Lintang</label><input name="lat" value="-5.1477" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <label>Bujur</label><input name="lon" value="119.4327" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Nama lokasi</label><input name="city" value="Lajonga" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Lintang</label><input name="lat" value="-4.045" required style="display:block;padding:12px;margin:8px 0;width:90%">
+                    <label>Bujur</label><input name="lon" value="119.884" required style="display:block;padding:12px;margin:8px 0;width:90%">
                     <button style="padding:14px 22px;background:#e0b752;border:0;border-radius:8px;font-weight:bold">SIMPAN LOKASI</button></form>
                     <h3 style="color:#e0b752">KONTROL TV</h3>
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px">
