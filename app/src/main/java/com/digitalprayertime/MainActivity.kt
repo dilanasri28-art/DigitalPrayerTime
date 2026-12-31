@@ -178,7 +178,7 @@ class MainActivity : Activity() {
             val quote = panel(Color.rgb(7, 30, 40))
             quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
             val announcement = text(p.getString("announcement_text",
-                "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya."), 12f, muted)
+                "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.") ?: "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted)
             quote.addView(announcement)
             quote.isClickable = true
             quote.setOnClickListener {
