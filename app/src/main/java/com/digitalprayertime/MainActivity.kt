@@ -932,8 +932,12 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun iqomahMinutes(prayerIndex: Int): Int =
+        p.getInt("iqomah_minutes_$prayerIndex", p.getInt("iqomah_minutes", 10)).coerceIn(1, 60)
+
     private fun beginIqomahCountdown(prayerIndex: Int) {
-        iqomahEndMillis = System.currentTimeMillis() + iqomahDurationMinutes * 60_000L
+        val duration = iqomahMinutes(prayerIndex)
+        iqomahEndMillis = System.currentTimeMillis() + duration * 60_000L
         p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
         updateClock()
     }
@@ -944,15 +948,35 @@ class MainActivity : Activity() {
             setPadding(24, 12, 24, 8)
         }
         box.addView(TextView(this).apply {
-            text = "Jeda iqomah setelah adzan (menit)"
+            text = "Atur jeda iqomah masing-masing waktu shalat (1–60 menit)"
             textSize = 16f
+            setTextColor(gold)
         })
-        val minutes = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setText(iqomahDurationMinutes.toString())
-            textSize = 20f
+        val prayerNamesForIqomah = listOf("Subuh", "Zuhur", "Asar", "Maghrib", "Isya")
+        val iqomahInputs = prayerNamesForIqomah.mapIndexed { index, prayerName ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 5, 0, 5)
+            }
+            row.addView(TextView(this).apply {
+                text = prayerName
+                textSize = 16f
+                setTextColor(cream)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            val field = EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                setText(iqomahMinutes(index).toString())
+                textSize = 18f
+                setTextColor(Color.WHITE)
+                setSelectAllOnFocus(true)
+                isFocusable = true
+                isFocusableInTouchMode = true
+            }
+            row.addView(field, LinearLayout.LayoutParams(88, -2))
+            box.addView(row)
+            field
         }
-        box.addView(minutes)
         box.addView(TextView(this).apply {
             text = "Pengingat bunyi sebelum adzan"
             textSize = 16f
@@ -1099,14 +1123,16 @@ class MainActivity : Activity() {
             .setView(audioScroll)
             .setNegativeButton("TUTUP", null)
             .setPositiveButton("SIMPAN") { _, _ ->
-                val value = minutes.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 10
-                iqomahDurationMinutes = value
+                val editor = p.edit()
+                iqomahInputs.forEachIndexed { index, field ->
+                    val value = field.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: iqomahMinutes(index)
+                    editor.putInt("iqomah_minutes_$index", value)
+                }
                 val radio = iqomahMode.findViewById<RadioButton>(iqomahMode.checkedRadioButtonId)
                 val mode = radio?.tag?.toString() ?: "off"
                 val preRadio = preAdhanGroup.findViewById<RadioButton>(preAdhanGroup.checkedRadioButtonId)
                 val preMinutes = (preRadio?.tag as? Int) ?: 0
-                p.edit().putInt("iqomah_minutes", value)
-                    .putString("iqomah_audio_mode", mode)
+                editor.putString("iqomah_audio_mode", mode)
                     .putInt("pre_adhan_minutes", preMinutes).apply()
             }
             .show()
