@@ -62,9 +62,9 @@ class MainActivity : Activity() {
     private var remoteServer: NanoHTTPD? = null
     private val remotePin by lazy { (100000 + SecureRandom().nextInt(900000)).toString() }
     private val hideFloatingMenu = Runnable { floatingMenu?.visibility = View.GONE }
-    private val gold = Color.rgb(224, 183, 82)
-    private val cream = Color.rgb(245, 242, 226)
-    private val muted = Color.rgb(183, 202, 198)
+    private val gold = Color.rgb(180, 215, 238)
+    private val cream = Color.rgb(241, 247, 252)
+    private val muted = Color.rgb(166, 192, 211)
     private val tick = object : Runnable {
         override fun run() { updateClock(); h.postDelayed(this, 1000) }
     }
@@ -132,9 +132,11 @@ class MainActivity : Activity() {
             fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
                 LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                    background = GradientDrawable().apply {
-                        setColor(color); cornerRadius = 18f; setStroke(2, stroke)
+                    background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(Color.rgb(15, 48, 70), color)).apply {
+                        cornerRadius = 18f; setStroke(1, stroke)
                     }
+                    elevation = 4f
                     setPadding(12, 8, 12, 8)
                 }
     
@@ -183,7 +185,8 @@ class MainActivity : Activity() {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(3, 34, 31)); cornerRadius = 22f; setStroke(2, gold)
+                    setColors(intArrayOf(Color.rgb(13, 43, 63), Color.rgb(3, 24, 40))); orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                    cornerRadius = 22f; setStroke(1, gold)
                 }
                 setPadding(5, 5, 5, 5)
             }
@@ -217,9 +220,10 @@ class MainActivity : Activity() {
                 setPadding(if (isPhoneLayout) 8 else 18, if (isPhoneLayout) 8 else 18,
                     if (isPhoneLayout) 8 else 18, if (isPhoneLayout) 8 else 18)
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(4, 25, 31))
+                    setColors(intArrayOf(Color.rgb(20, 55, 78), Color.rgb(3, 25, 43)))
+                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
                     cornerRadius = 24f
-                    setStroke(3, gold)
+                    setStroke(2, gold)
                 }
                 elevation = 32f
             }
@@ -228,22 +232,25 @@ class MainActivity : Activity() {
                 buttons.forEach { item ->
                     val parts = item.first.split("|", limit = 2)
                     val b = Button(this).apply {
-                        text = parts[0] + "\\n" + (parts.getOrNull(1) ?: "")
+                        text = parts[0] + "\n" + (parts.getOrNull(1) ?: "")
                         textSize = if (isPhoneLayout) 10f else 14f
                         isAllCaps = false
                         gravity = Gravity.CENTER
                         setTextColor(cream)
                         background = GradientDrawable().apply {
-                            setColor(Color.rgb(5, 42, 55)); cornerRadius = 16f
-                            setStroke(2, Color.rgb(90, 150, 165))
+                            setColors(intArrayOf(Color.rgb(25, 69, 96), Color.rgb(5, 34, 55)))
+                            orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                            cornerRadius = 16f
+                            setStroke(1, Color.rgb(135, 181, 207))
                         }
                         isFocusable = true
                         isFocusableInTouchMode = true
                         setOnFocusChangeListener { view, focused ->
                             view.background = GradientDrawable().apply {
-                                setColor(Color.rgb(5, 42, 40))
+                                setColors(if (focused) intArrayOf(Color.rgb(47, 91, 121), Color.rgb(9, 43, 68)) else intArrayOf(Color.rgb(25, 69, 96), Color.rgb(5, 34, 55)))
+                                orientation = GradientDrawable.Orientation.TOP_BOTTOM
                                 cornerRadius = 16f
-                                setStroke(if (focused) 4 else 2, if (focused) gold else Color.rgb(90, 150, 165))
+                                setStroke(if (focused) 2 else 1, if (focused) Color.rgb(220, 239, 252) else Color.rgb(135, 181, 207))
                             }
                             setTextColor(Color.WHITE)
                             if (focused) {
@@ -300,9 +307,10 @@ class MainActivity : Activity() {
                 isAllCaps = false
                 setTextColor(cream)
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(5, 42, 40))
+                    setColors(intArrayOf(Color.rgb(35, 78, 106), Color.rgb(5, 34, 55)))
+                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
                     cornerRadius = 18f
-                    setStroke(2, gold)
+                    setStroke(1, gold)
                 }
                 setOnClickListener {
                     nav.visibility = if (nav.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -798,7 +806,7 @@ class MainActivity : Activity() {
         val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
         val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
         qiyamTime.text = "QIYAM • ${fmt(qiyamMinute)}"
-        val names = listOf("SHUBUH", "SYURUQ", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
+        val names = listOf("SUBUH", "SYURUQ", "ZUHUR", "ASAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
         val n = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND) / 60.0
@@ -869,8 +877,9 @@ class MainActivity : Activity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
-                    setColor(if (index == ids[ix]) Color.rgb(9, 77, 48) else Color.rgb(4, 25, 29))
-                    cornerRadius = 14f; setStroke(2, if (index == ids[ix]) gold else Color.rgb(87, 112, 103))
+                    setColors(if (index == ids[ix]) intArrayOf(Color.rgb(34, 83, 116), Color.rgb(8, 39, 64)) else intArrayOf(Color.rgb(13, 37, 53), Color.rgb(4, 22, 35)))
+                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                    cornerRadius = 14f; setStroke(1, if (index == ids[ix]) gold else Color.rgb(75, 111, 137))
                 }
                 setPadding(2, 5, 2, 5)
             }
