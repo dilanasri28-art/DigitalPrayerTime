@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private lateinit var hijriDateText: TextView
     private lateinit var qiyamTime: TextView
     private lateinit var countdown: TextView
+    private lateinit var prayerModeOverlay: FrameLayout
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
@@ -240,12 +241,20 @@ class MainActivity : Activity() {
                         isFocusableInTouchMode = true
                         setOnFocusChangeListener { view, focused ->
                             view.background = GradientDrawable().apply {
-                                setColor(if (focused) gold else Color.rgb(5, 42, 55))
+                                setColor(Color.rgb(5, 42, 40))
                                 cornerRadius = 16f
-                                setStroke(if (focused) 4 else 2, if (focused) Color.WHITE else Color.rgb(90, 150, 165))
+                                setStroke(if (focused) 4 else 2, if (focused) gold else Color.rgb(90, 150, 165))
                             }
-                            setTextColor(if (focused) Color.rgb(3, 27, 30) else cream)
-                            if (focused) h.removeCallbacks(hideFloatingMenu)
+                            setTextColor(Color.WHITE)
+                            if (focused) {
+                                view.elevation = 12f
+                                view.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                                view.setShadowLayer(12f, 0f, 0f, gold)
+                                h.removeCallbacks(hideFloatingMenu)
+                            } else {
+                                view.elevation = 2f
+                                view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+                            }
                         }
                         setOnClickListener {
                             h.removeCallbacks(hideFloatingMenu)
@@ -309,6 +318,37 @@ class MainActivity : Activity() {
                 Gravity.BOTTOM or Gravity.END).apply {
                 setMargins(0, 0, if (isPhoneLayout) 12 else 24, 12)
             })
+            prayerModeOverlay = FrameLayout(this).apply {
+                setBackgroundColor(Color.rgb(1, 3, 3))
+                visibility = View.GONE
+                isFocusable = true
+                isFocusableInTouchMode = true
+                val content = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                }
+                content.addView(ImageView(this@MainActivity).apply {
+                    setImageResource(R.drawable.mihrab_sujud)
+                    alpha = 0.38f
+                    contentDescription = "Mode shalat"
+                }, LinearLayout.LayoutParams(150, 120))
+                content.addView(TextView(this@MainActivity).apply {
+                    text = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date())
+                    textSize = 48f
+                    setTextColor(Color.rgb(65, 78, 70))
+                    typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                    gravity = Gravity.CENTER
+                })
+                content.addView(TextView(this@MainActivity).apply {
+                    text = "MODE SHALAT"
+                    textSize = 11f
+                    letterSpacing = 0.28f
+                    setTextColor(Color.rgb(42, 54, 47))
+                    gravity = Gravity.CENTER
+                })
+                addView(content, FrameLayout.LayoutParams(-1, -1))
+            }
+            root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
             detailPanel = panel(Color.rgb(3, 27, 30))
             detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
@@ -781,6 +821,8 @@ class MainActivity : Activity() {
             val key = "adhan_played_${dateKey}_$timeIndex"
             if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
                 p.edit().putBoolean(key, true).apply()
+                p.edit().putBoolean("prayer_screen_mode", false).remove("iqomah_end").apply()
+                iqomahEndMillis = 0L
                 playAdhan(prayerIndex) { beginIqomahCountdown(prayerIndex) }
             }
         }
@@ -792,20 +834,25 @@ class MainActivity : Activity() {
         val remainingIqomah = iqomahEndMillis - nowMillis
         if (remainingIqomah > 0L) {
             val sec = (remainingIqomah / 1000L).toInt()
-            countdown.text = "MENUJU IQOMAH\n%02d:%02d".format(sec / 60, sec % 60)
-        } else if (iqomahEndMillis > 0L && nowMillis - iqomahEndMillis < 300_000L) {
+            countdown.text = "MENUJU IQOMAH\\n%02d:%02d".format(sec / 60, sec % 60)
+        } else if (iqomahEndMillis > 0L) {
+            p.edit().putBoolean("prayer_screen_mode", true).apply()
             val playedEnd = p.getLong("iqomah_audio_played_end", 0L)
             if (playedEnd != iqomahEndMillis) {
                 p.edit().putLong("iqomah_audio_played_end", iqomahEndMillis).apply()
                 playIqomahAudio()
             }
-            countdown.text = "WAKTUNYA\nIQOMAH"
+            countdown.text = "WAKTUNYA\\nIQOMAH"
         } else {
-            if (iqomahEndMillis > 0L) {
-                iqomahEndMillis = 0L
-                p.edit().remove("iqomah_end").apply()
+            countdown.text = "%s\\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+        }
+        val prayerMode = p.getBoolean("prayer_screen_mode", false)
+        prayerModeOverlay.visibility = if (prayerMode) View.VISIBLE else View.GONE
+        if (prayerMode) {
+            (prayerModeOverlay.getChildAt(0) as? LinearLayout)?.let { content ->
+                (content.getChildAt(1) as? TextView)?.text = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(now)
             }
-            countdown.text = "%s\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+            floatingMenu?.visibility = View.GONE
         }
         val phoneLayout = BuildConfig.DEVICE_LAYOUT == "phone"
         prayerRow.removeAllViews()
