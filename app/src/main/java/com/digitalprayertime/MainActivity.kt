@@ -16,6 +16,7 @@ import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -44,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var hijriDateText: TextView
     private lateinit var qiyamTime: TextView
     private lateinit var countdown: TextView
+    private lateinit var fastingInfo: TextView
     private lateinit var prayerModeOverlay: FrameLayout
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
@@ -54,6 +56,8 @@ class MainActivity : Activity() {
     private var adhanPlayer: MediaPlayer? = null
     private var iqomahAudioPlayer: MediaPlayer? = null
     private var iqomahTone: ToneGenerator? = null
+    private var reminderSpeech: TextToSpeech? = null
+    private var reminderSpeechReady = false
     // SharedPreferences must not be accessed while Activity fields are being initialized.
     private var iqomahEndMillis: Long = 0L
     private var iqomahDurationMinutes: Int = 10
@@ -197,7 +201,8 @@ class MainActivity : Activity() {
             countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
             countdown = text("", 27f, gold, true)
             countPanel.addView(countdown)
-            countPanel.addView(text("Semoga Allah menerima ibadah kita", 12f, muted))
+            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, muted, true)
+            countPanel.addView(fastingInfo)
             qiyamTime = text("QIYAM • --:--", 18f, cream, true)
             countPanel.addView(qiyamTime)
             schedule.addView(countPanel, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
@@ -363,6 +368,13 @@ class MainActivity : Activity() {
             detailPanel.addView(detail)
             dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
             setContentView(root)
+            reminderSpeech = TextToSpeech(this) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    val languageStatus = reminderSpeech?.setLanguage(Locale("id", "ID"))
+                    reminderSpeechReady = languageStatus != TextToSpeech.LANG_MISSING_DATA &&
+                        languageStatus != TextToSpeech.LANG_NOT_SUPPORTED
+                }
+            }
             root.requestFocus()
             home(); updateClock(); h.post(tick)
         } catch (error: Throwable) {
@@ -463,6 +475,8 @@ class MainActivity : Activity() {
         iqomahAudioPlayer = null
         try { iqomahTone?.release() } catch (_: Exception) {}
         iqomahTone = null
+        try { reminderSpeech?.stop(); reminderSpeech?.shutdown() } catch (_: Exception) {}
+        reminderSpeech = null
         try { remoteServer?.stop() } catch (_: Exception) {}
         try { wallpaperPlayer?.release() } catch (_: Exception) {}
         wallpaperPlayer = null
@@ -520,15 +534,15 @@ class MainActivity : Activity() {
                     <!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1">
                     <meta charset="utf-8"><title>Mihrab TV Remote</title>
                     <body style="font:16px Arial;background:#061d20;color:#f5f2e2;padding:22px">
-                    <h2 style="color:#e0b752">MIHRAB TV • REMOTE</h2>
+                    <h2 style="color:#b4d7ee">MIHRAB TV • REMOTE</h2>
                     <p>Masukkan PIN yang tampil di televisi. HP dan TV harus memakai Wi-Fi yang sama.</p>
                     <form action="/set" method="get">
                     <label>PIN pasangan</label><input id="pin" name="pin" inputmode="numeric" required maxlength="6" style="display:block;padding:12px;margin:8px 0;width:90%">
                     <label>Nama lokasi</label><input name="city" value="Lajonga" required style="display:block;padding:12px;margin:8px 0;width:90%">
                     <label>Lintang</label><input name="lat" value="-4.045" required style="display:block;padding:12px;margin:8px 0;width:90%">
                     <label>Bujur</label><input name="lon" value="119.884" required style="display:block;padding:12px;margin:8px 0;width:90%">
-                    <button style="padding:14px 22px;background:#e0b752;border:0;border-radius:8px;font-weight:bold">SIMPAN LOKASI</button></form>
-                    <h3 style="color:#e0b752">KONTROL TV</h3>
+                    <button style="padding:14px 22px;background:#b4d7ee;border:0;border-radius:8px;font-weight:bold">SIMPAN LOKASI</button></form>
+                    <h3 style="color:#b4d7ee">KONTROL TV</h3>
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px">
                     <span></span><button onclick="send('up')">▲</button><span></span>
                     <button onclick="send('left')">◀</button><button onclick="send('ok')">OK</button><button onclick="send('right')">▶</button>
@@ -803,6 +817,11 @@ class MainActivity : Activity() {
         hijriDateText.text = hijriDate(now)
         val calNow = Calendar.getInstance()
         val t = prayerTimes(calNow)
+        val imsakOffset = p.getInt("imsak_offset_minutes", 10).coerceIn(1, 30)
+        val sahurNotice = p.getInt("sahur_notice_minutes", 30).coerceIn(5, 120)
+        val imsakMinute = ((t[0].toInt() - imsakOffset) % 1440 + 1440) % 1440
+        val sahurMinute = ((imsakMinute - sahurNotice) % 1440 + 1440) % 1440
+        fastingInfo.text = "SAHUR • ${fmt(sahurMinute.toDouble())}   IMSAK • ${fmt(imsakMinute.toDouble())}"
         val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
         val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
         qiyamTime.text = "QIYAM • ${fmt(qiyamMinute)}"
@@ -814,6 +833,21 @@ class MainActivity : Activity() {
         val prayers = listOf("SHUBUH", "ZHUHUR", "ASHAR", "MAGHRIB", "ISYA")
         val nowMinute = calNow.get(Calendar.HOUR_OF_DAY) * 60 + calNow.get(Calendar.MINUTE)
         val dateKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(calNow.time)
+        if (p.getBoolean("sahur_imsak_enabled", true)) {
+            val sahurKey = "sahur_notice_played_$dateKey"
+            val imsakKey = "imsak_notice_played_$dateKey"
+            if (nowMinute == sahurMinute && !p.getBoolean(sahurKey, false)) {
+                p.edit().putBoolean(sahurKey, true).apply()
+                speakPrayerReminder("Perhatian. Waktu sahur akan segera berakhir. Tiga puluh menit lagi menuju imsak.")
+            }
+            if (nowMinute == imsakMinute && !p.getBoolean(imsakKey, false)) {
+                p.edit().putBoolean(imsakKey, true).apply()
+                speakPrayerReminder("Waktu imsak telah tiba. Silakan menghentikan makan dan minum.")
+            }
+        }
+        detail.text = if (calNow.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY)
+            "JUMAT • Persiapkan diri untuk shalat Jumat dan perbanyak membaca shalawat."
+            else "Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah."
         val preAdhanMinutes = p.getInt("pre_adhan_minutes", 0)
         if (preAdhanMinutes > 0) {
             ids.forEach { timeIndex ->
@@ -926,6 +960,22 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun speakPrayerReminder(message: String) {
+        if (reminderSpeechReady) {
+            val params = android.os.Bundle().apply {
+                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, p.getFloat("reminder_volume", 0.9f))
+                putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+            }
+            reminderSpeech?.speak(message, TextToSpeech.QUEUE_FLUSH, params, "mihrab_reminder")
+        } else {
+            try {
+                val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 90)
+                tone.startTone(ToneGenerator.TONE_PROP_ACK, 1800)
+                h.postDelayed({ try { tone.release() } catch (_: Exception) {} }, 2000L)
+            } catch (_: Exception) {}
+        }
+    }
+
     private fun playPreAdhanTone(preview: Boolean = false) {
         try {
             val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
@@ -1033,6 +1083,42 @@ class MainActivity : Activity() {
             box.addView(row)
             field
         }
+        box.addView(TextView(this).apply {
+            text = "PENGINGAT SAHUR & IMSAK"
+            textSize = 16f
+            setTextColor(gold)
+            setPadding(0, 14, 0, 5)
+        })
+        val fastingEnabled = CheckBox(this).apply {
+            text = "Aktifkan pengingat suara Sahur dan Imsak"
+            setTextColor(Color.WHITE)
+            isChecked = p.getBoolean("sahur_imsak_enabled", true)
+        }
+        box.addView(fastingEnabled)
+        val imsakOffsetInput = EditText(this).apply {
+            hint = "Jarak Imsak sebelum Subuh (menit)"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(p.getInt("imsak_offset_minutes", 10).toString())
+            setTextColor(Color.WHITE)
+        }
+        box.addView(imsakOffsetInput)
+        val sahurNoticeInput = EditText(this).apply {
+            hint = "Pengingat Sahur sebelum Imsak (menit)"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(p.getInt("sahur_notice_minutes", 30).toString())
+            setTextColor(Color.WHITE)
+        }
+        box.addView(sahurNoticeInput)
+        box.addView(Button(this).apply {
+            text = "TES SUARA SAHUR & IMSAK"
+            isAllCaps = false
+            setOnClickListener { speakPrayerReminder("Ini adalah tes suara pengingat sahur dan imsak Mihrab TV.") }
+        })
+        box.addView(TextView(this).apply {
+            text = "Suara menggunakan bahasa Indonesia jika tersedia di TV. Jika mesin suara belum tersedia, aplikasi memakai nada pengingat."
+            textSize = 12f
+            setTextColor(muted)
+        })
         box.addView(TextView(this).apply {
             text = "Pengingat bunyi sebelum adzan"
             textSize = 16f
@@ -1188,8 +1274,14 @@ class MainActivity : Activity() {
                 val mode = radio?.tag?.toString() ?: "off"
                 val preRadio = preAdhanGroup.findViewById<RadioButton>(preAdhanGroup.checkedRadioButtonId)
                 val preMinutes = (preRadio?.tag as? Int) ?: 0
+                val imsakOffset = imsakOffsetInput.text.toString().toIntOrNull()?.coerceIn(1, 30) ?: 10
+                val sahurNotice = sahurNoticeInput.text.toString().toIntOrNull()?.coerceIn(5, 120) ?: 30
                 editor.putString("iqomah_audio_mode", mode)
-                    .putInt("pre_adhan_minutes", preMinutes).apply()
+                    .putInt("pre_adhan_minutes", preMinutes)
+                    .putBoolean("sahur_imsak_enabled", fastingEnabled.isChecked)
+                    .putInt("imsak_offset_minutes", imsakOffset)
+                    .putInt("sahur_notice_minutes", sahurNotice)
+                    .apply()
             }
             .show()
     }
