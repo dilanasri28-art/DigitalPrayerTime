@@ -249,11 +249,11 @@ class MainActivity : Activity() {
                             if (focused) {
                                 view.elevation = 12f
                                 view.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-                                view.setShadowLayer(12f, 0f, 0f, gold)
+                                (view as? TextView)?.setShadowLayer(12f, 0f, 0f, gold)
                                 h.removeCallbacks(hideFloatingMenu)
                             } else {
                                 view.elevation = 2f
-                                view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+                                (view as? TextView)?.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
                             }
                         }
                         setOnClickListener {
