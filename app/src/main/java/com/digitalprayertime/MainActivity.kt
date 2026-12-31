@@ -177,7 +177,30 @@ class MainActivity : Activity() {
                 else LinearLayout.LayoutParams(0, 145, 2.4f))
             val quote = panel(Color.rgb(7, 30, 40))
             quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
-            quote.addView(text("Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted))
+            val announcement = text(p.getString("announcement_text",
+                "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya."), 12f, muted)
+            quote.addView(announcement)
+            quote.isClickable = true
+            quote.setOnClickListener {
+                val editor = EditText(this).apply {
+                    setText(p.getString("announcement_text",
+                        "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya."))
+                    setTextColor(Color.WHITE)
+                    setPadding(24, 16, 24, 16)
+                    minLines = 2
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("UBAH PENGUMUMAN")
+                    .setMessage("Isi pengumuman atau terjemahan ayat yang ingin ditampilkan di panel.")
+                    .setView(editor)
+                    .setNegativeButton("BATAL", null)
+                    .setPositiveButton("SIMPAN") { _, _ ->
+                        val value = editor.text.toString().trim().take(180)
+                        p.edit().putString("announcement_text", value).apply()
+                        announcement.text = value.ifBlank { " " }
+                    }
+                    .show()
+            }
             quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
             hero.addView(quote, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 100, 1.1f))
@@ -838,7 +861,7 @@ class MainActivity : Activity() {
             val imsakKey = "imsak_notice_played_$dateKey"
             if (nowMinute == sahurMinute && !p.getBoolean(sahurKey, false)) {
                 p.edit().putBoolean(sahurKey, true).apply()
-                speakPrayerReminder("Perhatian. Waktu sahur akan segera berakhir. Tiga puluh menit lagi menuju imsak.")
+                speakPrayerReminder("Perhatian. Waktu sahur akan segera berakhir. Dalam $sahurNotice menit lagi menuju imsak.")
             }
             if (nowMinute == imsakMinute && !p.getBoolean(imsakKey, false)) {
                 p.edit().putBoolean(imsakKey, true).apply()
