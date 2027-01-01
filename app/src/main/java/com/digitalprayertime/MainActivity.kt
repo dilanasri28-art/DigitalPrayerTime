@@ -223,7 +223,7 @@ class MainActivity : Activity() {
                     setShadowLayer(6f, 0f, 2f, Color.BLACK)
                 })
             }
-            hero.addView(location, LinearLayout.LayoutParams(-1, -2))
+            center.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
             } else LinearLayout.LayoutParams(-1, 250))
