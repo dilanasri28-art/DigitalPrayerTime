@@ -194,17 +194,6 @@ class MainActivity : Activity() {
             center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
             hero.addView(center, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 145, 2.4f))
-            val quote = panel(Color.rgb(7, 30, 40))
-            quote.addView(text("AYAT HARI INI", 12f, gold, true))
-            val initialAyat = dailyAyatForToday()
-            dailyAyatArabicView = text(initialAyat.arabic, 15f, cream, true)
-            quote.addView(dailyAyatArabicView)
-            dailyAyatTranslationView = text(initialAyat.translation, 11f, muted)
-            quote.addView(dailyAyatTranslationView)
-            dailyAyatSourceView = text(initialAyat.source, 10f, gold, true)
-            quote.addView(dailyAyatSourceView)
-            hero.addView(quote, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
-                else LinearLayout.LayoutParams(0, 100, 1.1f))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
             } else LinearLayout.LayoutParams(-1, 155))
@@ -219,21 +208,20 @@ class MainActivity : Activity() {
                 setPadding(5, 5, 5, 5)
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-            schedule.addView(prayerRow, if (isPhoneLayout) LinearLayout.LayoutParams(-1, 164)
-                else LinearLayout.LayoutParams(0, -1, 2.2f))
+            schedule.orientation = LinearLayout.VERTICAL
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 92))
             val countPanel = panel(Color.rgb(2, 28, 27))
             countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
-            countdownName = text("", 17f, muted, true)
+            countdownName = text("", 15f, muted, true)
             countPanel.addView(countdownName)
-            countdownTime = text("--:--:--", 43f, cream, true)
+            countdownTime = text("--:--:--", 48f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
             fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, muted, true)
             countPanel.addView(fastingInfo)
-            qiyamTime = text("QIYAM • --:--", 18f, cream, true)
+            qiyamTime = text("QIYAM • --:--", 15f, cream, true)
             countPanel.addView(qiyamTime)
-            schedule.addView(countPanel, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
-                else LinearLayout.LayoutParams(0, -1, 1.0f))
+            schedule.addView(countPanel, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
             } else LinearLayout.LayoutParams(-1, 154).apply {
@@ -395,6 +383,17 @@ class MainActivity : Activity() {
             detail = text(dailyHadithForToday().display, 11f, cream)
             detailPanel.addView(detail)
             dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 82).apply { setMargins(0, 6, 0, 0) })
+
+            val ayatPanel = panel(Color.rgb(7, 30, 40))
+            ayatPanel.addView(text("AYAT HARI INI", 12f, gold, true))
+            val initialAyat = dailyAyatForToday()
+            dailyAyatArabicView = text(initialAyat.arabic, 15f, cream, true)
+            ayatPanel.addView(dailyAyatArabicView)
+            dailyAyatTranslationView = text(initialAyat.translation, 11f, muted)
+            ayatPanel.addView(dailyAyatTranslationView)
+            dailyAyatSourceView = text(initialAyat.source, 10f, gold, true)
+            ayatPanel.addView(dailyAyatSourceView)
+            dashboard.addView(ayatPanel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 0) })
             setContentView(root)
             reminderSpeech = TextToSpeech(this) { status ->
                 if (status == TextToSpeech.SUCCESS) {
