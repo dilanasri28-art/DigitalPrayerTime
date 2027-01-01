@@ -177,21 +177,21 @@ class MainActivity : Activity() {
             }
             val brandTitle = text(
                 if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV",
-                if (isPhoneLayout) 19f else 25f, Color.WHITE, true
+                if (isPhoneLayout) 19f else 34f, Color.WHITE, true
             ).apply {
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 36))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 46))
             val brandTagline = text(
                 if (isPhoneLayout) "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN"
                 else "KONTER DIGITAL SIDRAP",
-                if (isPhoneLayout) 9f else 10f, Color.WHITE, true
+                if (isPhoneLayout) 9f else 16f, Color.WHITE, true
             ).apply {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 20))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 30))
 
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
-            hijriDateText = text("", 14f, gold, true)
+            hijriDateText = text("", 18f, gold, true)
             center.addView(hijriDateText)
             if (isPhoneLayout) center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
             hero.addView(center, LinearLayout.LayoutParams(-1, -2))
@@ -213,8 +213,8 @@ class MainActivity : Activity() {
                 background = null
             }
             if (!isPhoneLayout) {
-                location.addView(text("📍", 11f, Color.rgb(240, 68, 68), true))
-                location.addView(text("Lajonga, Panca Lautang", 9f, Color.WHITE, false))
+                location.addView(text("📍", 17f, Color.rgb(240, 68, 68), true))
+                location.addView(text("Lajonga, Panca Lautang", 14f, Color.WHITE, true))
             } else {
                 location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
                     setShadowLayer(5f, 0f, 2f, Color.BLACK)
@@ -257,8 +257,8 @@ class MainActivity : Activity() {
                 LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
-                    addView(text(symbol, 12f, Color.rgb(242, 201, 76), true))
-                    addView(text(label, 9f, Color.WHITE, true))
+                    addView(text(symbol, 15f, Color.rgb(242, 201, 76), true))
+                    addView(text(label, 11f, Color.WHITE, true))
                 }
             fun infoCardBackground(): GradientDrawable =
                 GradientDrawable().apply {
@@ -271,11 +271,11 @@ class MainActivity : Activity() {
                 countPanel.setPadding(3, 2, 3, 2)
             }
             countPanel.addView(if (isPhoneLayout) text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true)
-                else infoHeading("◷", "MENUJU WAKTU SHALAT"))
-            countdownName = text("", 14f, muted, true)
+                else infoHeading("◷", "MENUJU SHALAT"))
+            countdownName = text("", 16f, muted, true)
             countdownName.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(countdownName)
-            countdownTime = text("--:--:--", if (isPhoneLayout) 42f else 23f, cream, true)
+            countdownTime = text("--:--:--", if (isPhoneLayout) 42f else 27f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
             // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
@@ -421,7 +421,7 @@ class MainActivity : Activity() {
                 else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 10.5f else 10.5f
+                textSize = if (isPhoneLayout) 10.5f else 12f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 14f
+                textSize = if (isPhoneLayout) 14f else 16f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -463,7 +463,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 10.5f
+                textSize = if (isPhoneLayout) 11f else 12f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -473,7 +473,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatSourceView = OutlineTextView(this).apply {
                 text = initialAyat.source
-                textSize = if (isPhoneLayout) 7.5f else 8.5f
+                textSize = if (isPhoneLayout) 7.5f else 9.5f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -1053,22 +1053,33 @@ class MainActivity : Activity() {
                 }
                 setPadding(2, 5, 2, 5)
             }
-            val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
-            card.addView(TextView(this).apply { text = symbol; textSize = 17f; gravity = Gravity.CENTER; setTextColor(gold) })
-            val arabicPrayer = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
-            card.addView(TextView(this).apply {
-                text = arabicPrayer; textSize = 12f; gravity = Gravity.CENTER
-                setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-            })
-            card.addView(TextView(this).apply {
-                text = name; textSize = 9f; gravity = Gravity.CENTER
-                setTextColor(cream); setTypeface(null, Typeface.BOLD)
-            })
-            card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
-            card.addView(TextView(this).apply {
-                text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
-                textSize = 8f; gravity = Gravity.CENTER; setTextColor(gold)
-            })
+            if (phoneLayout) {
+                val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
+                card.addView(TextView(this).apply { text = symbol; textSize = 17f; gravity = Gravity.CENTER; setTextColor(gold) })
+                val arabicPrayer = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
+                card.addView(TextView(this).apply {
+                    text = arabicPrayer; textSize = 12f; gravity = Gravity.CENTER
+                    setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                })
+                card.addView(TextView(this).apply {
+                    text = name; textSize = 9f; gravity = Gravity.CENTER
+                    setTextColor(cream); setTypeface(null, Typeface.BOLD)
+                })
+                card.addView(TextView(this).apply { text = fmt(t[index]); textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) })
+                card.addView(TextView(this).apply {
+                    text = if (index == 1) "Terbit" else if (index == ids[ix]) "Berikutnya" else " "
+                    textSize = 8f; gravity = Gravity.CENTER; setTextColor(gold)
+                })
+            } else {
+                card.addView(TextView(this).apply {
+                    text = name; textSize = 12f; gravity = Gravity.CENTER
+                    setTextColor(cream); setTypeface(null, Typeface.BOLD)
+                })
+                card.addView(TextView(this).apply {
+                    text = fmt(t[index]); textSize = 18f; gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
+                })
+            }
             val targetRow = if (phoneLayout) phonePrayerLine else prayerRow
             targetRow?.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply {
                 setMargins(if (phoneLayout) 2 else 4, 2, if (phoneLayout) 2 else 4, 2)
