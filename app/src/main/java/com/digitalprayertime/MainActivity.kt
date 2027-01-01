@@ -229,7 +229,11 @@ class MainActivity : Activity() {
             })
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
-            val countPanel = panel(Color.rgb(2, 28, 27))
+            val countPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(12, 8, 12, 8)
+            }
             countPanel.addView(text("MENUJU WAKTU SHALAT", 14f, gold, true))
             countdownName = text("", 14f, muted, true)
             countPanel.addView(countdownName)
