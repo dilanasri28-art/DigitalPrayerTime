@@ -137,7 +137,7 @@ class MainActivity : Activity() {
                 TextView(this).apply {
                     text = value; textSize = size; setTextColor(color); gravity = gravityValue
                     if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-                    setPadding(8, 4, 8, 4); setShadowLayer(2f, 1f, 1f, Color.BLACK)
+                    setPadding(6, 2, 6, 2); setShadowLayer(6f, 0f, 1f, Color.BLACK)
                 }
             fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
                 LinearLayout(this).apply {
@@ -188,7 +188,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             })
             location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, cream).apply {
-                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+                setShadowLayer(6f, 0f, 2f, Color.BLACK)
             })
             hero.addView(location, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 100, 1.1f))
@@ -216,10 +216,10 @@ class MainActivity : Activity() {
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
             schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 92))
-            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, cream, true).apply {
-                setShadowLayer(3f, 0f, 1f, Color.BLACK)
+            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", if (isPhoneLayout) 13f else 15f, Color.WHITE, true).apply {
+                setShadowLayer(6f, 0f, 1f, Color.BLACK)
             }
-            schedule.addView(fastingInfo, LinearLayout.LayoutParams(-1, 30))
+            schedule.addView(fastingInfo, LinearLayout.LayoutParams(-1, 34))
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
             val countPanel = LinearLayout(this).apply {
@@ -417,7 +417,7 @@ class MainActivity : Activity() {
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 typeface = Typeface.create("serif", Typeface.NORMAL)
                 includeFontPadding = true
-                setLineSpacing(4f, 1.08f)
+                setLineSpacing(1f, 1.02f)
             }
             detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
             val ayatPanel = LinearLayout(this).apply {
@@ -439,16 +439,16 @@ class MainActivity : Activity() {
                 // Font serif Android memakai fallback Arab Noto Naskh bila tersedia.
                 typeface = Typeface.create("serif", Typeface.NORMAL)
                 includeFontPadding = true
-                setLineSpacing(5f, 1.12f)
+                setLineSpacing(2f, 1.04f)
             }
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, Color.WHITE).apply {
                 setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
-                setLineSpacing(3f, 1.08f)
+                setLineSpacing(1f, 1.02f)
             }
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 10f else 11f, Color.WHITE, true).apply {
+            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 9f else 10f, Color.WHITE, true).apply {
                 setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
             }
