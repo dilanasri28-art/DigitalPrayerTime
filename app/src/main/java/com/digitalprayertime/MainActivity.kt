@@ -65,7 +65,6 @@ class MainActivity : Activity() {
     private lateinit var countdownName: TextView
     private lateinit var countdownTime: TextView
     private lateinit var fastingInfo: TextView
-    private lateinit var prayerModeOverlay: FrameLayout
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
@@ -357,7 +356,6 @@ class MainActivity : Activity() {
             addMenuRow("الخلفية|WALLPAPER" to { wallpaperDialog() },
                 "تحكم الهاتف|REMOTE HP" to { remoteDialog() },
                 "الأذان والإقامة|ADZAN & IQOMAH" to { adhanSettingsDialog() })
-            addMenuRow("▶|TES MODE SHALAT" to { startPrayerModeTest() })
             nav.addView(menuPanel, FrameLayout.LayoutParams(
                 (resources.displayMetrics.widthPixels * (if (isPhoneLayout) 0.94f else 0.82f)).toInt(), -2, Gravity.CENTER))
             nav.visibility = View.GONE
@@ -399,32 +397,6 @@ class MainActivity : Activity() {
                 if (isPhoneLayout) Gravity.BOTTOM or Gravity.END else Gravity.TOP or Gravity.END).apply {
                 setMargins(0, if (isPhoneLayout) 0 else 12, if (isPhoneLayout) 12 else 20, 12)
             })
-            prayerModeOverlay = FrameLayout(this).apply {
-                setBackgroundColor(Color.rgb(1, 3, 3))
-                visibility = View.GONE
-                isFocusable = true
-                isFocusableInTouchMode = true
-                val content = LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                }
-                content.addView(TextView(this@MainActivity).apply {
-                    text = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date())
-                    textSize = 48f
-                    setTextColor(Color.rgb(65, 78, 70))
-                    typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-                    gravity = Gravity.CENTER
-                })
-                content.addView(TextView(this@MainActivity).apply {
-                    text = "MODE SHALAT"
-                    textSize = 11f
-                    letterSpacing = 0.28f
-                    setTextColor(Color.rgb(42, 54, 47))
-                    gravity = Gravity.CENTER
-                })
-                addView(content, FrameLayout.LayoutParams(-1, -1))
-            }
-            root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
             // Hadits tanpa bingkai; teks langsung di atas wallpaper dengan bayangan kontras.
             detailPanel = LinearLayout(this).apply {
@@ -574,19 +546,6 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // Tombol BACK harus dapat menutup MODE SHALAT/layar iqomah.
-        // Hapus waktu iqomah tersimpan agar updateClock tidak langsung
-        // mengaktifkan MODE SHALAT kembali.
-        if (event.action == KeyEvent.ACTION_DOWN &&
-            event.keyCode == KeyEvent.KEYCODE_BACK &&
-            p.getBoolean("prayer_screen_mode", false)) {
-            p.edit().putBoolean("prayer_screen_mode", false)
-                .remove("iqomah_end").remove("prayer_mode_end").apply()
-            iqomahEndMillis = 0L
-            prayerModeOverlay.visibility = View.GONE
-            updateClock()
-            return true
-        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             val menu = floatingMenu
             val remoteNavigationKey = event.keyCode == KeyEvent.KEYCODE_DPAD_UP ||
@@ -1043,8 +1002,6 @@ class MainActivity : Activity() {
             val key = "adhan_played_${dateKey}_$timeIndex"
             if (nowMinute == t[timeIndex].toInt() && !p.getBoolean(key, false)) {
                 p.edit().putBoolean(key, true).apply()
-                p.edit().putBoolean("prayer_screen_mode", false).remove("iqomah_end").remove("prayer_mode_end").apply()
-                iqomahEndMillis = 0L
                 playAdhan(prayerIndex) { beginIqomahCountdown(prayerIndex) }
             }
         }
@@ -1059,11 +1016,6 @@ class MainActivity : Activity() {
             countdownName.text = "MENUJU IQOMAH"
             countdownTime.text = "%02d:%02d".format(sec / 60, sec % 60)
         } else if (iqomahEndMillis > 0L) {
-            val modeAlreadyActive = p.getBoolean("prayer_screen_mode", false)
-            val modeEnd = p.getLong("prayer_mode_end", 0L)
-            p.edit().putBoolean("prayer_screen_mode", true)
-                .putLong("prayer_mode_end", if (modeAlreadyActive && modeEnd > 0L) modeEnd else nowMillis + 15 * 60_000L)
-                .apply()
             val playedEnd = p.getLong("iqomah_audio_played_end", 0L)
             if (playedEnd != iqomahEndMillis) {
                 p.edit().putLong("iqomah_audio_played_end", iqomahEndMillis).apply()
@@ -1071,31 +1023,6 @@ class MainActivity : Activity() {
             }
             countdownName.text = "WAKTUNYA"
             countdownTime.text = "IQOMAH"
-        } else {
-            countdownName.text = prayers[ix].uppercase(Locale("id", "ID"))
-            countdownTime.text = "%02d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
-        }
-        var prayerMode = p.getBoolean("prayer_screen_mode", false)
-        if (prayerMode) {
-            var modeEnd = p.getLong("prayer_mode_end", 0L)
-            // Migrasi mode lama yang belum memiliki waktu akhir: beri batas 15 menit.
-            if (modeEnd <= 0L) {
-                modeEnd = nowMillis + 15 * 60_000L
-                p.edit().putLong("prayer_mode_end", modeEnd).apply()
-            }
-            if (nowMillis >= modeEnd) {
-                p.edit().putBoolean("prayer_screen_mode", false)
-                    .remove("prayer_mode_end").remove("iqomah_end").apply()
-                iqomahEndMillis = 0L
-                prayerMode = false
-            }
-        }
-        prayerModeOverlay.visibility = if (prayerMode) View.VISIBLE else View.GONE
-        if (prayerMode) {
-            (prayerModeOverlay.getChildAt(0) as? LinearLayout)?.let { content ->
-                (content.getChildAt(1) as? TextView)?.text = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(now)
-            }
-            floatingMenu?.visibility = View.GONE
         }
         val phoneLayout = BuildConfig.DEVICE_LAYOUT == "phone"
         prayerRow.removeAllViews()
@@ -1298,22 +1225,6 @@ class MainActivity : Activity() {
         iqomahEndMillis = System.currentTimeMillis() + duration * 60_000L
         p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
         updateClock()
-    }
-
-    // Simulasi hanya mengaktifkan tampilan Mode Shalat; tidak mengubah jadwal,
-    // tidak memutar adzan/iqomah, dan tetap memakai batas keluar otomatis 15 menit.
-    private fun startPrayerModeTest() {
-        iqomahEndMillis = 0L
-        val endAt = System.currentTimeMillis() + 15 * 60_000L
-        p.edit()
-            .putBoolean("prayer_screen_mode", true)
-            .putLong("prayer_mode_end", endAt)
-            .remove("iqomah_end")
-            .apply()
-        floatingMenu?.visibility = View.GONE
-        prayerModeOverlay.visibility = View.VISIBLE
-        updateClock()
-        Toast.makeText(this, "Tes Mode Shalat aktif • otomatis selesai 15 menit", Toast.LENGTH_LONG).show()
     }
 
     private fun adhanSettingsDialog() {
