@@ -242,9 +242,14 @@ class MainActivity : Activity() {
             countPanel.addView(countdownTime)
             qiyamTime = text("QIYAM • --:--", 13f, cream, true)
             countPanel.addView(qiyamTime)
-            dashboard.addView(countPanel, LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, 2, 0, 5)
-            })
+            // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
+            val infoColumns = LinearLayout(this).apply {
+                orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            }
+            infoColumns.addView(countPanel, LinearLayout.LayoutParams(
+                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
+            ).apply { setMargins(4, 2, 4, 5) })
     
             val nav = FrameLayout(this).apply {
                 setBackgroundColor(Color.argb(205, 0, 8, 12))
@@ -417,9 +422,9 @@ class MainActivity : Activity() {
                 setLineSpacing(4f, 1.08f)
             }
             detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
-            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, 10, 0, 0)
-            })
+            infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
+                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
+            ).apply { setMargins(4, 2, 4, 5) })
 
             val ayatPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -453,8 +458,11 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
-            dashboard.addView(ayatPanel, LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, 10, 0, 0)
+            infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
+                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
+            ).apply { setMargins(4, 2, 4, 5) })
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 2, 0, 5)
             })
             setContentView(root)
             reminderSpeech = TextToSpeech(this) { status ->
