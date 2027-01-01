@@ -378,22 +378,36 @@ class MainActivity : Activity() {
             }
             root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
-            detailPanel = panel(Color.rgb(3, 27, 30))
-            detailPanel.addView(text("HADITS HARI INI", 11f, gold, true))
-            detail = text(dailyHadithForToday().display, 11f, cream)
-            detailPanel.addView(detail)
-            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 82).apply { setMargins(0, 6, 0, 0) })
+            // Dua konten harian dibuat sebagai dua kartu mandiri agar tidak menyatu.
+            detailPanel = panel(Color.rgb(5, 28, 43), Color.rgb(91, 145, 169))
+            detailPanel.minimumHeight = if (isPhoneLayout) 112 else 104
+            detailPanel.addView(text("HADITS HARIAN", 13f, gold, true))
+            detail = text(dailyHadithForToday().display, 12f, cream).apply {
+                setLineSpacing(3f, 1.05f)
+                gravity = Gravity.CENTER
+            }
+            detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
+            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 10, 0, 0)
+            })
 
-            val ayatPanel = panel(Color.rgb(7, 30, 40))
-            ayatPanel.addView(text("AYAT HARI INI", 12f, gold, true))
+            val ayatPanel = panel(Color.rgb(5, 39, 39), Color.rgb(104, 157, 139))
+            ayatPanel.minimumHeight = if (isPhoneLayout) 126 else 116
+            ayatPanel.addView(text("AYAT HARIAN", 13f, gold, true))
             val initialAyat = dailyAyatForToday()
-            dailyAyatArabicView = text(initialAyat.arabic, 15f, cream, true)
-            ayatPanel.addView(dailyAyatArabicView)
-            dailyAyatTranslationView = text(initialAyat.translation, 11f, muted)
-            ayatPanel.addView(dailyAyatTranslationView)
-            dailyAyatSourceView = text(initialAyat.source, 10f, gold, true)
-            ayatPanel.addView(dailyAyatSourceView)
-            dashboard.addView(ayatPanel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 0) })
+            dailyAyatArabicView = text(initialAyat.arabic, 17f, cream, true).apply {
+                setLineSpacing(4f, 1.08f)
+            }
+            ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
+            dailyAyatTranslationView = text(initialAyat.translation, 12f, cream).apply {
+                setLineSpacing(3f, 1.05f)
+            }
+            ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
+            dailyAyatSourceView = text(initialAyat.source, 11f, gold, true)
+            ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
+            dashboard.addView(ayatPanel, LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 10, 0, 0)
+            })
             setContentView(root)
             reminderSpeech = TextToSpeech(this) { status ->
                 if (status == TextToSpeech.SUCCESS) {
