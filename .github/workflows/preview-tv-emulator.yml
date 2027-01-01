@@ -55,6 +55,7 @@ jobs:
           profile: tv_1080p
           disable-animations: true
           script: |
+            adb shell setprop persist.sys.timezone Asia/Makassar
             adb install -r app/build/outputs/apk/tv/debug/app-tv-debug.apk
             adb shell am start -n com.digitalprayertime/.MainActivity
             sleep 30
