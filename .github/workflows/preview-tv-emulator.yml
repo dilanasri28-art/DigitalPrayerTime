@@ -1,0 +1,70 @@
+name: Preview Mihrab TV on Android TV Emulator
+
+'on':
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/preview-tv-emulator.yml'
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Build TV APK
+        run: gradle --no-daemon assembleTvDebug
+
+      - name: Run on Android TV emulator and capture screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/tv/debug/app-tv-debug.apk
+            adb shell am start -n com.digitalprayertime/.MainActivity
+            sleep 30
+            adb exec-out screencap -p > Mihrab-TV-Emulator-Preview.png
+            test -s Mihrab-TV-Emulator-Preview.png
+
+      - name: Upload emulator screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mihrab-TV-Emulator-Preview
+          path: Mihrab-TV-Emulator-Preview.png
+          if-no-files-found: warn
