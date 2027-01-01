@@ -1363,8 +1363,8 @@ class MainActivity : Activity() {
 
     private data class DailyAyat(val arabic: String, val translation: String, val source: String)
     private data class DailyHadith(val arabic: String, val translation: String, val source: String) {
-        val display: String get() = "$arabic\\n$translation\\n$source"
-        val fullText: String get() = "Rasulullah ﷺ bersabda:\\n$arabic\\n$translation\\n$source"
+        val display: String get() = "$arabic\n$translation\n$source"
+        val fullText: String get() = "Rasulullah ﷺ bersabda:\n$arabic\n$translation\n$source"
     }
 
     // Konten dipilih berdasarkan tanggal lokal, sehingga tetap sama sepanjang hari
@@ -1414,10 +1414,5 @@ Alhamdulillaahil-ladzi ahyaanaa ba'da maa amaatanaa wa ilaihin-nusyuur. (HR. Buk
 • Sayyidul istighfar.
 • Subhanallahi wa bihamdihi 100 kali.
 • Bismillaahil-ladzi laa yadhurru ma'asmihi syai'un fil-ardhi wa laa fis-samaa'i wa huwas-samii'ul-'aliim 3 kali."""
-    private val hadis = """Rasulullah ﷺ bersabda:
-“Amalan yang paling dicintai Allah adalah amalan yang kontinu meskipun sedikit.”
-(HR. Bukhari no. 6464 dan Muslim no. 783 — sahih)
-
-“Senyummu kepada saudaramu adalah sedekah.”
-(HR. Tirmidzi no. 1956 — dinilai sahih oleh Al-Albani)"""
+    private val hadis: String get() = dailyHadithForToday().fullText
 }
