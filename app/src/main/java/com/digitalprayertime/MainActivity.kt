@@ -209,11 +209,9 @@ class MainActivity : Activity() {
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply {
-                    setColors(intArrayOf(Color.rgb(13, 43, 63), Color.rgb(3, 24, 40))); orientation = GradientDrawable.Orientation.TOP_BOTTOM
-                    cornerRadius = 22f; setStroke(1, gold)
-                }
-                setPadding(5, 5, 5, 5)
+                // Transparan agar wallpaper tetap terlihat; tanpa bingkai panel.
+                background = null
+                setPadding(0, 0, 0, 0)
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
@@ -229,13 +227,17 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(12, 8, 12, 8)
             }
-            countPanel.addView(text("MENUJU WAKTU SHALAT", 14f, gold, true))
+            countPanel.addView(text("MENUJU WAKTU SHALAT", 14f, gold, true).apply {
+                setShadowLayer(5f, 0f, 2f, Color.BLACK)
+            })
             countdownName = text("", 14f, muted, true)
+            countdownName.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(countdownName)
             countdownTime = text("--:--:--", 42f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
             qiyamTime = text("QIYAM • --:--", 13f, cream, true)
+            qiyamTime.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(qiyamTime)
             // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
             val infoColumns = LinearLayout(this).apply {
@@ -405,6 +407,7 @@ class MainActivity : Activity() {
             }
             detailPanel.addView(text("HADITS HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
+                setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
             detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, Color.WHITE).apply {
                 setShadowLayer(4f, 0f, 2f, Color.BLACK)
@@ -417,10 +420,6 @@ class MainActivity : Activity() {
                 setLineSpacing(4f, 1.08f)
             }
             detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
-            infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
-            ).apply { setMargins(4, 2, 4, 5) })
-
             val ayatPanel = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -429,6 +428,7 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(text("AYAT HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
+                setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, Color.WHITE, true).apply {
@@ -454,6 +454,10 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
+                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
+            ).apply { setMargins(4, 2, 4, 5) })
+            // Urutan kolom: hitung mundur, ayat, lalu hadits.
+            infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
                 if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(4, 2, 4, 5) })
             dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, -2).apply {
