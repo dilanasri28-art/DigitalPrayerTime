@@ -146,8 +146,8 @@ class MainActivity : Activity() {
             val dashboard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = if (isPhoneLayout) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 40,
-                    if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 86 else 16)
+                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 24,
+                    if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 86 else 12)
                 background = null
             }
             fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
-            hijriDateText = text("", 18f, gold, true)
+            hijriDateText = text("", if (isPhoneLayout) 18f else 16f, gold, true)
             center.addView(hijriDateText)
             if (isPhoneLayout) center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
             hero.addView(center, LinearLayout.LayoutParams(-1, -2))
@@ -214,7 +214,7 @@ class MainActivity : Activity() {
             }
             if (!isPhoneLayout) {
                 location.addView(text("📍", 17f, Color.rgb(240, 68, 68), true))
-                location.addView(text("📍 Lajonga, Panca Lautang, Sidrap", 14f, Color.WHITE, true))
+                location.addView(text("Lajonga, Panca Lautang, Sidrap", 14f, Color.WHITE, true))
             } else {
                 location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
                     setShadowLayer(5f, 0f, 2f, Color.BLACK)
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             hero.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 220))
+            } else LinearLayout.LayoutParams(-1, 250))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -284,7 +284,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 158,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 170,
                 if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(3, 2, 3, 2) })
     
@@ -482,7 +482,7 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 170,
                 if (isPhoneLayout) 0f else 2f
             ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
@@ -495,13 +495,13 @@ class MainActivity : Activity() {
                 // menjadi bidang utama di tengah layar.
                 dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
             }
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 166).apply {
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 180).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 108).apply {
+            } else LinearLayout.LayoutParams(-1, 100).apply {
                 setMargins(0, 5, 0, 5)
             })
             setContentView(root)
