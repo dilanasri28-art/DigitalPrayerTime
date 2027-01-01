@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.InputType
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.SurfaceTexture
@@ -35,6 +36,24 @@ import java.util.*
 import kotlin.math.*
 
 class MainActivity : Activity() {
+    private class OutlineTextView(context: android.content.Context) : TextView(context) {
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            val originalColor = currentTextColor
+            val originalStyle = paint.style
+            val originalStroke = paint.strokeWidth
+            paint.clearShadowLayer()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.2f
+            paint.color = Color.BLACK
+            super.onDraw(canvas)
+            paint.style = Paint.Style.FILL
+            paint.color = originalColor
+            super.onDraw(canvas)
+            paint.style = originalStyle
+            paint.strokeWidth = originalStroke
+            paint.clearShadowLayer()
+        }
+    }
     private val h = Handler(Looper.getMainLooper())
     private val p by lazy { getSharedPreferences("mihrab", MODE_PRIVATE) }
     private var lat = -4.05962
@@ -134,10 +153,10 @@ class MainActivity : Activity() {
                 background = null
             }
             fun text(value: String, size: Float, color: Int, bold: Boolean = false, gravityValue: Int = Gravity.CENTER) =
-                TextView(this).apply {
+                OutlineTextView(this).apply {
                     text = value; textSize = size; setTextColor(color); gravity = gravityValue
                     if (bold) setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-                    setPadding(6, 2, 6, 2); setShadowLayer(6f, 0f, 1f, Color.BLACK)
+                    setPadding(6, 2, 6, 2)
                 }
             fun panel(color: Int = Color.rgb(4, 35, 34), stroke: Int = gold): LinearLayout =
                 LinearLayout(this).apply {
@@ -400,15 +419,18 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
-            detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, Color.WHITE).apply {
-                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+            detail = OutlineTextView(this).apply {
+                text = dailyHadithForToday().display
+                textSize = if (isPhoneLayout) 9f else 10.5f
+                setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
                 textDirection = View.TEXT_DIRECTION_FIRST_STRONG
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 typeface = Typeface.create("serif", Typeface.NORMAL)
-                includeFontPadding = true
-                setLineSpacing(1f, 1.02f)
+                includeFontPadding = false
+                setLineSpacing(0f, 0.94f)
+                setPadding(2, 0, 2, 0)
             }
             detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
             val ayatPanel = LinearLayout(this).apply {
@@ -422,26 +444,39 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
-            dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, Color.WHITE, true).apply {
-                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+            dailyAyatArabicView = OutlineTextView(this).apply {
+                text = initialAyat.arabic
+                textSize = if (isPhoneLayout) 14f else 16f
+                setTextColor(Color.WHITE)
+                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
                 textDirection = View.TEXT_DIRECTION_RTL
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 // Font serif Android memakai fallback Arab Noto Naskh bila tersedia.
                 typeface = Typeface.create("serif", Typeface.NORMAL)
-                includeFontPadding = true
-                setLineSpacing(2f, 1.04f)
+                includeFontPadding = false
+                setLineSpacing(0f, 0.96f)
+                setPadding(2, 0, 2, 0)
             }
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, Color.WHITE).apply {
-                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+            dailyAyatTranslationView = OutlineTextView(this).apply {
+                text = initialAyat.translation
+                textSize = if (isPhoneLayout) 10f else 11f
+                setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
-                setLineSpacing(1f, 1.02f)
+                includeFontPadding = false
+                setLineSpacing(0f, 0.94f)
+                setPadding(2, 0, 2, 0)
             }
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 9f else 10f, Color.WHITE, true).apply {
-                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+            dailyAyatSourceView = OutlineTextView(this).apply {
+                text = initialAyat.source
+                textSize = if (isPhoneLayout) 8f else 9f
+                setTextColor(Color.WHITE)
+                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
+                includeFontPadding = false
+                setPadding(2, 0, 2, 0)
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
