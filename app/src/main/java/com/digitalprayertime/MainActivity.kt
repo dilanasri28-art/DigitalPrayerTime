@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             val originalStroke = paint.strokeWidth
             paint.clearShadowLayer()
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.2f
+            paint.strokeWidth = 1.6f
             paint.color = Color.BLACK
             super.onDraw(canvas)
             paint.style = Paint.Style.FILL
@@ -241,9 +241,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(12, 8, 12, 8)
             }
-            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true).apply {
-                setShadowLayer(5f, 0f, 2f, Color.BLACK)
-            })
+            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true))
             countdownName = text("", 14f, muted, true)
             countdownName.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(countdownName)
@@ -411,13 +409,10 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            detailPanel.addView(text("HADITS HARIAN", 16f, gold, true).apply {
-                gravity = Gravity.CENTER
-                setShadowLayer(5f, 0f, 2f, Color.BLACK)
-            }, LinearLayout.LayoutParams(-1, -2))
+            detailPanel.addView(text("HADITS HARIAN", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 9f else 10.5f
+                textSize = if (isPhoneLayout) 10.5f else 12f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -435,10 +430,7 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            ayatPanel.addView(text("AYAT HARIAN", 16f, gold, true).apply {
-                gravity = Gravity.CENTER
-                setShadowLayer(5f, 0f, 2f, Color.BLACK)
-            }, LinearLayout.LayoutParams(-1, -2))
+            ayatPanel.addView(text("AYAT HARIAN", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
@@ -457,7 +449,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 10f else 11f
+                textSize = if (isPhoneLayout) 11f else 12.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -467,7 +459,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatSourceView = OutlineTextView(this).apply {
                 text = initialAyat.source
-                textSize = if (isPhoneLayout) 5f else 5.5f
+                textSize = if (isPhoneLayout) 7.5f else 8.5f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -1565,7 +1557,7 @@ class MainActivity : Activity() {
         )
         val sourceStart = translationEnd + 1
         styled.setSpan(
-            android.text.style.RelativeSizeSpan(0.5f),
+            android.text.style.RelativeSizeSpan(0.65f),
             sourceStart,
             display.length,
             android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
