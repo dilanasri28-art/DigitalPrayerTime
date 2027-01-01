@@ -415,7 +415,7 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            detailPanel.addView(text("HADITS HARIAN", 12f, gold, true).apply {
+            detailPanel.addView(text("HADITS HARIAN", if (isPhoneLayout) 5f else 5.5f, gold, true).apply {
                 gravity = Gravity.CENTER
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
@@ -439,7 +439,7 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            ayatPanel.addView(text("AYAT HARIAN", 12f, gold, true).apply {
+            ayatPanel.addView(text("AYAT HARIAN", if (isPhoneLayout) 5f else 5.5f, gold, true).apply {
                 gravity = Gravity.CENTER
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
