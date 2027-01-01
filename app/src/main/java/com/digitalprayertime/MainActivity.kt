@@ -1056,7 +1056,7 @@ class MainActivity : Activity() {
                     orientation = GradientDrawable.Orientation.TOP_BOTTOM
                     cornerRadius = 14f; setStroke(1, if (index == ids[ix]) gold else Color.rgb(91, 113, 98))
                 }
-                setPadding(2, 5, 2, 5)
+                setPadding(0, 0, 0, 0)
             }
             if (phoneLayout) {
                 val symbol = listOf("☾", "☀", "◉", "☼", "◒", "☾")[index]
@@ -1078,15 +1078,18 @@ class MainActivity : Activity() {
             } else {
                 val arabicName = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
                 card.addView(TextView(this).apply {
-                    text = arabicName; textSize = 11f; gravity = Gravity.CENTER
+                    text = arabicName; textSize = 9f; gravity = Gravity.CENTER
+                    includeFontPadding = false
                     setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 })
                 card.addView(TextView(this).apply {
-                    text = name; textSize = 11f; gravity = Gravity.CENTER
+                    text = name; textSize = 10f; gravity = Gravity.CENTER
+                    includeFontPadding = false
                     setTextColor(cream); setTypeface(null, Typeface.BOLD)
                 })
                 card.addView(TextView(this).apply {
-                    text = fmt(t[index]); textSize = 18f; gravity = Gravity.CENTER
+                    text = fmt(t[index]); textSize = 16f; gravity = Gravity.CENTER
+                    includeFontPadding = false
                     setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
                 })
             }
@@ -1106,7 +1109,7 @@ class MainActivity : Activity() {
                     setStroke(1, Color.rgb(189, 165, 116))
                 }
                 elevation = 3f
-                setPadding(2, 5, 2, 5)
+                setPadding(0, 0, 0, 0)
                 if (phoneLayout) {
                     addView(TextView(this@MainActivity).apply {
                         text = if (label == "QIYAM") "🕌" else "🍽️"
@@ -1115,22 +1118,25 @@ class MainActivity : Activity() {
                 } else {
                     addView(TextView(this@MainActivity).apply {
                         text = arabicLabel
-                        textSize = 11f; gravity = Gravity.CENTER
+                        textSize = 9f; gravity = Gravity.CENTER
+                        includeFontPadding = false
                         setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                     })
                 }
                 addView(TextView(this@MainActivity).apply {
                     text = label
-                    textSize = if (phoneLayout) 9f else 11f
+                    textSize = if (phoneLayout) 9f else 10f
                     gravity = Gravity.CENTER
+                    includeFontPadding = false
                     setTextColor(cream)
                     setTypeface(null, Typeface.BOLD)
                     setShadowLayer(5f, 0f, 1f, Color.BLACK)
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = fmt(time.toDouble())
-                    textSize = if (phoneLayout) 13f else 15f
+                    textSize = if (phoneLayout) 13f else 16f
                     gravity = Gravity.CENTER
+                    includeFontPadding = false
                     setTextColor(Color.WHITE)
                     setTypeface(null, Typeface.BOLD)
                     setShadowLayer(5f, 0f, 1f, Color.BLACK)
