@@ -1098,10 +1098,10 @@ class MainActivity : Activity() {
             }
             fastingLine.addView(qiyamCard, LinearLayout.LayoutParams(0, 72, 1f))
             fastingLine.addView(sahurCard, LinearLayout.LayoutParams(0, 72, 1f))
-            prayerRow.addView(fastingLine, LinearLayout.LayoutParams(-1, 72))
+            prayerRow.addView(fastingLine, 0, LinearLayout.LayoutParams(-1, 72))
         } else {
-            prayerRow.addView(qiyamCard, LinearLayout.LayoutParams(0, -1, 1f))
-            prayerRow.addView(sahurCard, LinearLayout.LayoutParams(0, -1, 1f))
+            prayerRow.addView(qiyamCard, 0, LinearLayout.LayoutParams(0, -1, 1f))
+            prayerRow.addView(sahurCard, 1, LinearLayout.LayoutParams(0, -1, 1f))
         }
     }
 
