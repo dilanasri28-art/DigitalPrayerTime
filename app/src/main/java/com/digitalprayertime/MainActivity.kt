@@ -510,6 +510,19 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Tombol BACK harus dapat menutup MODE SHALAT/layar iqomah.
+        // Hapus waktu iqomah tersimpan agar updateClock tidak langsung
+        // mengaktifkan MODE SHALAT kembali.
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            event.keyCode == KeyEvent.KEYCODE_BACK &&
+            p.getBoolean("prayer_screen_mode", false)) {
+            p.edit().putBoolean("prayer_screen_mode", false)
+                .remove("iqomah_end").apply()
+            iqomahEndMillis = 0L
+            prayerModeOverlay.visibility = View.GONE
+            updateClock()
+            return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             val menu = floatingMenu
             val remoteNavigationKey = event.keyCode == KeyEvent.KEYCODE_DPAD_UP ||
