@@ -420,7 +420,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
-                text = dailyHadithForToday().display
+                text = styledDailyHadithDisplay()
                 textSize = if (isPhoneLayout) 9f else 10.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
@@ -995,7 +995,7 @@ class MainActivity : Activity() {
                 speakPrayerReminder("Waktu imsak telah tiba. Silakan menghentikan makan dan minum.")
             }
         }
-        detail.text = dailyHadithForToday().display
+        detail.text = styledDailyHadithDisplay()
         val ayatToday = dailyAyatForToday()
         dailyAyatArabicView.text = ayatToday.arabic
         dailyAyatTranslationView.text = ayatToday.translation
@@ -1555,6 +1555,21 @@ class MainActivity : Activity() {
         }
     }
     private fun fmt(v: Double) = "%02d:%02d".format(v.toInt()/60, v.toInt()%60)
+
+    private fun styledDailyHadithDisplay(): CharSequence {
+        val hadith = dailyHadithForToday()
+        val display = "${hadith.arabic}\n${hadith.translation}\n${hadith.source}"
+        val styled = android.text.SpannableString(display)
+        val translationStart = hadith.arabic.length + 1
+        val translationEnd = translationStart + hadith.translation.length
+        styled.setSpan(
+            android.text.style.TypefaceSpan("sans-serif"),
+            translationStart,
+            translationEnd,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return styled
+    }
 
     private data class DailyAyat(val arabic: String, val translation: String, val source: String)
     private data class DailyHadith(val arabic: String, val translation: String, val source: String) {
