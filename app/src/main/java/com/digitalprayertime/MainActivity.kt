@@ -62,7 +62,6 @@ class MainActivity : Activity() {
     private lateinit var clock: TextView
     private lateinit var date: TextView
     private lateinit var hijriDateText: TextView
-    private lateinit var qiyamTime: TextView
     private lateinit var countdownName: TextView
     private lateinit var countdownTime: TextView
     private lateinit var fastingInfo: TextView
@@ -251,9 +250,6 @@ class MainActivity : Activity() {
             countdownTime = text("--:--:--", 42f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
-            qiyamTime = text("QIYAM • --:--", 13f, cream, true)
-            qiyamTime.setShadowLayer(5f, 0f, 2f, Color.BLACK)
-            countPanel.addView(qiyamTime)
             // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
             val infoColumns = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -974,7 +970,6 @@ class MainActivity : Activity() {
         // Waktu sahur dan imsak ditampilkan sebagai dua kolom tambahan pada jadwal.
         val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
         val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
-        qiyamTime.text = "QIYAM • ${fmt(qiyamMinute)}"
         val names = listOf("SUBUH", "SYURUQ", "ZUHUR", "ASAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
