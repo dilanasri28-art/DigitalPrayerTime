@@ -222,11 +222,6 @@ class MainActivity : Activity() {
                 setShadowLayer(3f, 0f, 1f, Color.BLACK)
             }
             schedule.addView(fastingInfo, LinearLayout.LayoutParams(-1, 30))
-            dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 132).apply {
-                setMargins(0, 5, 0, 5)
-            })
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
             val countPanel = LinearLayout(this).apply {
@@ -463,6 +458,12 @@ class MainActivity : Activity() {
             ).apply { setMargins(4, 2, 4, 5) })
             dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 2, 0, 5)
+            })
+            // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
+            dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 5, 0, 5)
+            } else LinearLayout.LayoutParams(-1, 132).apply {
+                setMargins(0, 5, 0, 5)
             })
             setContentView(root)
             reminderSpeech = TextToSpeech(this) { status ->
