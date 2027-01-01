@@ -1031,6 +1031,11 @@ class MainActivity : Activity() {
             }
             countdownName.text = "WAKTUNYA"
             countdownTime.text = "IQOMAH"
+        } else {
+            countdownName.text = "MENUJU ${prayers[ix]}"
+            countdownTime.text = "%02d:%02d:%02d".format(
+                seconds / 3600, (seconds % 3600) / 60, seconds % 60
+            )
         }
         val phoneLayout = BuildConfig.DEVICE_LAYOUT == "phone"
         prayerRow.removeAllViews()
