@@ -378,48 +378,43 @@ class MainActivity : Activity() {
             }
             root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
-            // Dua strip harian memanjang selebar dashboard, terpisah dan ringkas.
+            // Dua bingkai harian terpisah, memanjang selebar layar agar seluruh teks terbaca.
             detailPanel = panel(Color.rgb(5, 28, 43), Color.rgb(91, 145, 169))
-            detailPanel.orientation = LinearLayout.HORIZONTAL
-            detailPanel.gravity = Gravity.CENTER_VERTICAL
-            detailPanel.minimumHeight = if (isPhoneLayout) 88 else 76
-            detailPanel.addView(text("HADITS\nHARIAN", 12f, gold, true).apply {
+            detailPanel.orientation = LinearLayout.VERTICAL
+            detailPanel.gravity = Gravity.CENTER
+            detailPanel.addView(text("HADITS HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
-                setLineSpacing(1f, 1f)
-            }, LinearLayout.LayoutParams(if (isPhoneLayout) 92 else 126, -2))
-            detail = text(dailyHadithForToday().display, if (isPhoneLayout) 10f else 12f, cream).apply {
-                setLineSpacing(2f, 1.0f)
-                gravity = Gravity.CENTER_VERTICAL
+            }, LinearLayout.LayoutParams(-1, -2))
+            detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, cream).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(3f, 1.05f)
             }
-            detailPanel.addView(detail, LinearLayout.LayoutParams(0, -2, 1f))
+            detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 10, 0, 0)
             })
 
             val ayatPanel = panel(Color.rgb(5, 39, 39), Color.rgb(104, 157, 139))
-            ayatPanel.orientation = LinearLayout.HORIZONTAL
-            ayatPanel.gravity = Gravity.CENTER_VERTICAL
-            ayatPanel.minimumHeight = if (isPhoneLayout) 92 else 80
-            ayatPanel.addView(text("AYAT\nHARIAN", 12f, gold, true).apply {
+            ayatPanel.orientation = LinearLayout.VERTICAL
+            ayatPanel.gravity = Gravity.CENTER
+            ayatPanel.addView(text("AYAT HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
-                setLineSpacing(1f, 1f)
-            }, LinearLayout.LayoutParams(if (isPhoneLayout) 92 else 126, -2))
+            }, LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
-            val ayatContent = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_VERTICAL
+            dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, cream, true).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(4f, 1.08f)
             }
-            dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 14f else 16f, cream, true).apply {
-                setLineSpacing(2f, 1.0f)
+            ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
+            dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, cream).apply {
+                gravity = Gravity.CENTER
+                setLineSpacing(3f, 1.08f)
             }
-            ayatContent.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 10f else 12f, cream).apply {
-                setLineSpacing(1f, 1.0f)
+            ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
+            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 10f else 11f, gold, true).apply {
+                gravity = Gravity.CENTER
             }
-            ayatContent.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 9f else 10f, gold, true)
-            ayatContent.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
-            ayatPanel.addView(ayatContent, LinearLayout.LayoutParams(0, -2, 1f))
+            ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(ayatPanel, LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 10, 0, 0)
             })
