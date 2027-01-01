@@ -146,7 +146,7 @@ class MainActivity : Activity() {
             val dashboard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = if (isPhoneLayout) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 28,
+                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 40,
                     if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 86 else 16)
                 background = null
             }
@@ -182,7 +182,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 46))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 56))
             val brandTagline = text(
                 if (isPhoneLayout) "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN"
                 else "KONTER DIGITAL SIDRAP",
@@ -191,7 +191,7 @@ class MainActivity : Activity() {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 30))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 32))
 
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             hero.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 178))
+            } else LinearLayout.LayoutParams(-1, 205))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -258,7 +258,7 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
                     addView(text(symbol, 15f, Color.rgb(242, 201, 76), true))
-                    addView(text(label, 11f, Color.WHITE, true))
+                    addView(text(label, if (isPhoneLayout) 11f else 14f, Color.WHITE, true))
                 }
             fun infoCardBackground(): GradientDrawable =
                 GradientDrawable().apply {
@@ -421,7 +421,7 @@ class MainActivity : Activity() {
                 else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 10.5f else 14f
+                textSize = if (isPhoneLayout) 10.5f else 15.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 19f
+                textSize = if (isPhoneLayout) 14f else 22f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -463,7 +463,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 14f
+                textSize = if (isPhoneLayout) 11f else 15.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -473,7 +473,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatSourceView = OutlineTextView(this).apply {
                 text = initialAyat.source
-                textSize = if (isPhoneLayout) 7.5f else 10.5f
+                textSize = if (isPhoneLayout) 7.5f else 11.5f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
