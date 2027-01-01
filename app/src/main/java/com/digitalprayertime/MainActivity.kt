@@ -182,7 +182,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 46))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 56))
             val brandTagline = text(
                 if (isPhoneLayout) "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN"
                 else "KONTER DIGITAL SIDRAP",
@@ -191,7 +191,7 @@ class MainActivity : Activity() {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 25))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 32))
 
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
