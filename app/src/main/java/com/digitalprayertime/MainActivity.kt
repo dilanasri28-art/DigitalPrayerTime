@@ -1089,19 +1089,19 @@ class MainActivity : Activity() {
                 })
             }
         }
-        val sahurCard = fastingCard("🍽", "SAHUR", sahurMinute)
-        val imsakCard = fastingCard("🌅", "IMSAK", imsakMinute)
+        val qiyamCard = fastingCard("🕌", "QIYAM", qiyamMinute.toInt())
+        val sahurCard = fastingCard("🍽️", "SAHUR", sahurMinute)
         if (phoneLayout) {
             val fastingLine = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
+            fastingLine.addView(qiyamCard, LinearLayout.LayoutParams(0, 72, 1f))
             fastingLine.addView(sahurCard, LinearLayout.LayoutParams(0, 72, 1f))
-            fastingLine.addView(imsakCard, LinearLayout.LayoutParams(0, 72, 1f))
             prayerRow.addView(fastingLine, LinearLayout.LayoutParams(-1, 72))
         } else {
+            prayerRow.addView(qiyamCard, LinearLayout.LayoutParams(0, -1, 1f))
             prayerRow.addView(sahurCard, LinearLayout.LayoutParams(0, -1, 1f))
-            prayerRow.addView(imsakCard, LinearLayout.LayoutParams(0, -1, 1f))
         }
     }
 
