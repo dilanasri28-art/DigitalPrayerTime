@@ -215,11 +215,7 @@ class MainActivity : Activity() {
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
-            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 82))
-            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", if (isPhoneLayout) 13f else 15f, Color.WHITE, true).apply {
-                setShadowLayer(6f, 0f, 1f, Color.BLACK)
-            }
-            schedule.addView(fastingInfo, LinearLayout.LayoutParams(-1, 34))
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 82))
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
             val countPanel = LinearLayout(this).apply {
@@ -932,7 +928,7 @@ class MainActivity : Activity() {
         val sahurNotice = p.getInt("sahur_notice_minutes", 30).coerceIn(5, 120)
         val imsakMinute = ((t[0].toInt() - imsakOffset) % 1440 + 1440) % 1440
         val sahurMinute = ((imsakMinute - sahurNotice) % 1440 + 1440) % 1440
-        fastingInfo.text = "SAHUR • ${fmt(sahurMinute.toDouble())}   IMSAK • ${fmt(imsakMinute.toDouble())}"
+        // Waktu sahur dan imsak ditampilkan sebagai dua kolom tambahan pada jadwal.
         val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
         val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
         qiyamTime.text = "QIYAM • ${fmt(qiyamMinute)}"
@@ -1053,6 +1049,51 @@ class MainActivity : Activity() {
             targetRow?.addView(card, LinearLayout.LayoutParams(0, -1, 1f).apply {
                 setMargins(if (phoneLayout) 2 else 4, 2, if (phoneLayout) 2 else 4, 2)
             })
+        }
+        fun fastingCard(icon: String, label: String, time: Int): LinearLayout {
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = null
+                setPadding(1, 2, 1, 2)
+                addView(TextView(this@MainActivity).apply {
+                    text = icon
+                    textSize = if (phoneLayout) 17f else 19f
+                    gravity = Gravity.CENTER
+                    setTextColor(gold)
+                    setShadowLayer(5f, 0f, 1f, Color.BLACK)
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = label
+                    textSize = if (phoneLayout) 9f else 10f
+                    gravity = Gravity.CENTER
+                    setTextColor(cream)
+                    setTypeface(null, Typeface.BOLD)
+                    setShadowLayer(5f, 0f, 1f, Color.BLACK)
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = fmt(time.toDouble())
+                    textSize = if (phoneLayout) 13f else 15f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                    setTypeface(null, Typeface.BOLD)
+                    setShadowLayer(5f, 0f, 1f, Color.BLACK)
+                })
+            }
+        }
+        val sahurCard = fastingCard("🍽", "SAHUR", sahurMinute)
+        val imsakCard = fastingCard("🌅", "IMSAK", imsakMinute)
+        if (phoneLayout) {
+            val fastingLine = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            fastingLine.addView(sahurCard, LinearLayout.LayoutParams(0, 72, 1f))
+            fastingLine.addView(imsakCard, LinearLayout.LayoutParams(0, 72, 1f))
+            prayerRow.addView(fastingLine, LinearLayout.LayoutParams(-1, 72))
+        } else {
+            prayerRow.addView(sahurCard, LinearLayout.LayoutParams(0, -1, 1f))
+            prayerRow.addView(imsakCard, LinearLayout.LayoutParams(0, -1, 1f))
         }
     }
 
