@@ -371,11 +371,6 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
                 }
-                content.addView(ImageView(this@MainActivity).apply {
-                    setImageResource(R.drawable.mihrab_sujud)
-                    alpha = 0.38f
-                    contentDescription = "Mode shalat"
-                }, LinearLayout.LayoutParams(150, 120))
                 content.addView(TextView(this@MainActivity).apply {
                     text = SimpleDateFormat("HH:mm", Locale("id", "ID")).format(Date())
                     textSize = 48f
