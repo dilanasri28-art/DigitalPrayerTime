@@ -145,8 +145,8 @@ class MainActivity : Activity() {
             }
             val dashboard = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = if (isPhoneLayout) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.CENTER
-                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 18,
+                gravity = if (isPhoneLayout) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                setPadding(if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 14 else 28,
                     if (isPhoneLayout) 14 else 34, if (isPhoneLayout) 86 else 16)
                 background = null
             }
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             hero.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 112))
+            } else LinearLayout.LayoutParams(-1, 178))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -245,7 +245,7 @@ class MainActivity : Activity() {
                 }
                 schedule.setPadding(4, 3, 4, 3)
             }
-            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 68))
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 92))
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
             val countPanel = LinearLayout(this).apply {
@@ -284,7 +284,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 94,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
                 if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(3, 2, 3, 2) })
     
@@ -482,7 +482,7 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
                 if (isPhoneLayout) 0f else 2f
             ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
@@ -495,13 +495,13 @@ class MainActivity : Activity() {
                 // menjadi bidang utama di tengah layar.
                 dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
             }
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 100).apply {
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 140).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 82).apply {
+            } else LinearLayout.LayoutParams(-1, 108).apply {
                 setMargins(0, 5, 0, 5)
             })
             setContentView(root)
