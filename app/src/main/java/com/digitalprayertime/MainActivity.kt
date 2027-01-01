@@ -967,9 +967,7 @@ class MainActivity : Activity() {
         val sahurNotice = p.getInt("sahur_notice_minutes", 30).coerceIn(5, 120)
         val imsakMinute = ((t[0].toInt() - imsakOffset) % 1440 + 1440) % 1440
         val sahurMinute = ((imsakMinute - sahurNotice) % 1440 + 1440) % 1440
-        // Waktu sahur dan imsak ditampilkan sebagai dua kolom tambahan pada jadwal.
-        val nightLength = (t[0] - t[4] + 1440.0) % 1440.0
-        val qiyamMinute = (t[4] + kotlin.math.ceil(nightLength * 2.0 / 3.0)) % 1440.0
+        // Waktu sahur ditampilkan sebagai satu kartu tambahan pada jadwal.
         val names = listOf("SUBUH", "SYURUQ", "ZUHUR", "ASAR", "MAGHRIB", "ISYA")
         prayerRow.removeAllViews()
         val cal = Calendar.getInstance()
@@ -1143,19 +1141,11 @@ class MainActivity : Activity() {
                 })
             }
         }
-        val qiyamCard = fastingCard("قِيَامُ اللَّيْلِ", "QIYAM", qiyamMinute.toInt())
         val sahurCard = fastingCard("السُّحُور", "SAHUR", sahurMinute)
         if (phoneLayout) {
-            val fastingLine = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            fastingLine.addView(qiyamCard, LinearLayout.LayoutParams(0, 72, 1f))
-            fastingLine.addView(sahurCard, LinearLayout.LayoutParams(0, 72, 1f))
-            prayerRow.addView(fastingLine, 0, LinearLayout.LayoutParams(-1, 72))
+            prayerRow.addView(sahurCard, 0, LinearLayout.LayoutParams(-1, 72))
         } else {
-            prayerRow.addView(qiyamCard, 0, LinearLayout.LayoutParams(0, -1, 1f))
-            prayerRow.addView(sahurCard, 1, LinearLayout.LayoutParams(0, -1, 1f))
+            prayerRow.addView(sahurCard, 0, LinearLayout.LayoutParams(0, -1, 1f))
         }
     }
 
