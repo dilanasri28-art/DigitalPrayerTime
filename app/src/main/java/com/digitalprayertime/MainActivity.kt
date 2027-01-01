@@ -50,6 +50,9 @@ class MainActivity : Activity() {
     private lateinit var prayerRow: LinearLayout
     private lateinit var detail: TextView
     private lateinit var detailPanel: LinearLayout
+    private lateinit var dailyAyatArabicView: TextView
+    private lateinit var dailyAyatTranslationView: TextView
+    private lateinit var dailyAyatSourceView: TextView
     private lateinit var wallpaper: ImageView
     private lateinit var videoWallpaper: TextureView
     private var wallpaperPlayer: MediaPlayer? = null
@@ -176,32 +179,14 @@ class MainActivity : Activity() {
             hero.addView(center, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 145, 2.4f))
             val quote = panel(Color.rgb(7, 30, 40))
-            quote.addView(text("إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا", 16f, cream, true))
-            val announcement = text(p.getString("announcement_text",
-                "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.") ?: "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya.", 12f, muted)
-            quote.addView(announcement)
-            quote.isClickable = true
-            quote.setOnClickListener {
-                val editor = EditText(this).apply {
-                    setText(p.getString("announcement_text",
-                        "Sesungguhnya shalat itu adalah kewajiban yang ditentukan waktunya."))
-                    setTextColor(Color.WHITE)
-                    setPadding(24, 16, 24, 16)
-                    minLines = 2
-                }
-                AlertDialog.Builder(this)
-                    .setTitle("UBAH PENGUMUMAN")
-                    .setMessage("Isi pengumuman atau terjemahan ayat yang ingin ditampilkan di panel.")
-                    .setView(editor)
-                    .setNegativeButton("BATAL", null)
-                    .setPositiveButton("SIMPAN") { _, _ ->
-                        val value = editor.text.toString().trim().take(180)
-                        p.edit().putString("announcement_text", value).apply()
-                        announcement.text = value.ifBlank { " " }
-                    }
-                    .show()
-            }
-            quote.addView(text("(QS. An-Nisa: 103)", 12f, gold, true))
+            quote.addView(text("AYAT HARI INI", 12f, gold, true))
+            val initialAyat = dailyAyatForToday()
+            dailyAyatArabicView = text(initialAyat.arabic, 15f, cream, true)
+            quote.addView(dailyAyatArabicView)
+            dailyAyatTranslationView = text(initialAyat.translation, 11f, muted)
+            quote.addView(dailyAyatTranslationView)
+            dailyAyatSourceView = text(initialAyat.source, 10f, gold, true)
+            quote.addView(dailyAyatSourceView)
             hero.addView(quote, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 100, 1.1f))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
@@ -387,9 +372,10 @@ class MainActivity : Activity() {
             root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
             detailPanel = panel(Color.rgb(3, 27, 30))
-            detail = text("Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah.", 13f, muted)
+            detailPanel.addView(text("HADITS HARI INI", 11f, gold, true))
+            detail = text(dailyHadithForToday().display, 11f, cream)
             detailPanel.addView(detail)
-            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 58).apply { setMargins(0, 6, 0, 0) })
+            dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, 82).apply { setMargins(0, 6, 0, 0) })
             setContentView(root)
             reminderSpeech = TextToSpeech(this) { status ->
                 if (status == TextToSpeech.SUCCESS) {
@@ -868,9 +854,11 @@ class MainActivity : Activity() {
                 speakPrayerReminder("Waktu imsak telah tiba. Silakan menghentikan makan dan minum.")
             }
         }
-        detail.text = if (calNow.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY)
-            "JUMAT • Persiapkan diri untuk shalat Jumat dan perbanyak membaca shalawat."
-            else "Jadwal dihitung berdasarkan lokasi perangkat. Cocokkan dengan jadwal resmi daerah."
+        detail.text = dailyHadithForToday().display
+        val ayatToday = dailyAyatForToday()
+        dailyAyatArabicView.text = ayatToday.arabic
+        dailyAyatTranslationView.text = ayatToday.translation
+        dailyAyatSourceView.text = ayatToday.source
         val preAdhanMinutes = p.getInt("pre_adhan_minutes", 0)
         if (preAdhanMinutes > 0) {
             ids.forEach { timeIndex ->
@@ -1372,6 +1360,45 @@ class MainActivity : Activity() {
         }
     }
     private fun fmt(v: Double) = "%02d:%02d".format(v.toInt()/60, v.toInt()%60)
+
+    private data class DailyAyat(val arabic: String, val translation: String, val source: String)
+    private data class DailyHadith(val arabic: String, val translation: String, val source: String) {
+        val display: String get() = "$arabic\\n$translation\\n$source"
+        val fullText: String get() = "Rasulullah ﷺ bersabda:\\n$arabic\\n$translation\\n$source"
+    }
+
+    // Konten dipilih berdasarkan tanggal lokal, sehingga tetap sama sepanjang hari
+    // dan berganti otomatis setelah tanggal berganti, tanpa koneksi internet.
+    private fun dailyContentIndex(size: Int): Int {
+        val key = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date()).toLong()
+        return (key % size).toInt()
+    }
+
+    private fun dailyAyatForToday(): DailyAyat {
+        val items = listOf(
+            DailyAyat("فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "Maka sesungguhnya bersama kesulitan ada kemudahan.", "QS. Al-Insyirah: 5"),
+            DailyAyat("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "Sesungguhnya Allah bersama orang-orang yang sabar.", "QS. Al-Baqarah: 153"),
+            DailyAyat("فَاذْكُرُونِي أَذْكُرْكُمْ", "Ingatlah kepada-Ku, niscaya Aku ingat kepadamu.", "QS. Al-Baqarah: 152"),
+            DailyAyat("وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ", "Allah mencintai orang-orang yang berbuat baik.", "QS. Ali 'Imran: 134"),
+            DailyAyat("إِنَّ اللَّهَ غَفُورٌ رَحِيمٌ", "Sungguh, Allah Maha Pengampun, Maha Penyayang.", "QS. Al-Baqarah: 173"),
+            DailyAyat("وَقُولُوا لِلنَّاسِ حُسْنًا", "Bertuturkatalah yang baik kepada manusia.", "QS. Al-Baqarah: 83"),
+            DailyAyat("إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ", "Sesungguhnya Tuhanku bersamaku; Dia akan memberi petunjuk kepadaku.", "QS. Asy-Syu'ara: 62")
+        )
+        return items[dailyContentIndex(items.size)]
+    }
+
+    private fun dailyHadithForToday(): DailyHadith {
+        val items = listOf(
+            DailyHadith("إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ", "Sesungguhnya setiap amal bergantung pada niat.", "HR. Bukhari no. 1; Muslim no. 1907 — sahih"),
+            DailyHadith("لَا تَغْضَبْ", "Jangan marah.", "HR. Bukhari no. 6116 — sahih"),
+            DailyHadith("الدِّينُ النَّصِيحَةُ", "Agama adalah nasihat.", "HR. Muslim no. 55 — sahih"),
+            DailyHadith("الطُّهُورُ شَطْرُ الْإِيمَانِ", "Bersuci adalah separuh iman.", "HR. Muslim no. 223 — sahih"),
+            DailyHadith("الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ", "Perkataan yang baik adalah sedekah.", "HR. Bukhari no. 2989; Muslim no. 1009 — sahih"),
+            DailyHadith("مَنْ لَا يَرْحَمُ لَا يُرْحَمُ", "Siapa yang tidak menyayangi, tidak akan disayangi.", "HR. Bukhari no. 6013; Muslim no. 2319 — sahih"),
+            DailyHadith("يَسِّرُوا وَلَا تُعَسِّرُوا", "Mudahkanlah dan jangan mempersulit.", "HR. Bukhari no. 69; Muslim no. 1734 — sahih")
+        )
+        return items[dailyContentIndex(items.size)]
+    }
 
     private val doa = """DOA SEBELUM TIDUR
 بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا
