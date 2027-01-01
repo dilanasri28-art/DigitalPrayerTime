@@ -357,6 +357,7 @@ class MainActivity : Activity() {
             addMenuRow("الخلفية|WALLPAPER" to { wallpaperDialog() },
                 "تحكم الهاتف|REMOTE HP" to { remoteDialog() },
                 "الأذان والإقامة|ADZAN & IQOMAH" to { adhanSettingsDialog() })
+            addMenuRow("▶|TES MODE SHALAT" to { startPrayerModeTest() })
             nav.addView(menuPanel, FrameLayout.LayoutParams(
                 (resources.displayMetrics.widthPixels * (if (isPhoneLayout) 0.94f else 0.82f)).toInt(), -2, Gravity.CENTER))
             nav.visibility = View.GONE
@@ -1297,6 +1298,22 @@ class MainActivity : Activity() {
         iqomahEndMillis = System.currentTimeMillis() + duration * 60_000L
         p.edit().putLong("iqomah_end", iqomahEndMillis).putInt("iqomah_prayer_index", prayerIndex).apply()
         updateClock()
+    }
+
+    // Simulasi hanya mengaktifkan tampilan Mode Shalat; tidak mengubah jadwal,
+    // tidak memutar adzan/iqomah, dan tetap memakai batas keluar otomatis 15 menit.
+    private fun startPrayerModeTest() {
+        iqomahEndMillis = 0L
+        val endAt = System.currentTimeMillis() + 15 * 60_000L
+        p.edit()
+            .putBoolean("prayer_screen_mode", true)
+            .putLong("prayer_mode_end", endAt)
+            .remove("iqomah_end")
+            .apply()
+        floatingMenu?.visibility = View.GONE
+        prayerModeOverlay.visibility = View.VISIBLE
+        updateClock()
+        Toast.makeText(this, "Tes Mode Shalat aktif • otomatis selesai 15 menit", Toast.LENGTH_LONG).show()
     }
 
     private fun adhanSettingsDialog() {
