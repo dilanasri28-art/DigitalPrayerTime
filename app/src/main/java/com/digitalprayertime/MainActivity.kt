@@ -387,7 +387,12 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2))
             detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, cream).apply {
                 gravity = Gravity.CENTER
-                setLineSpacing(3f, 1.05f)
+                // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
+                textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                typeface = Typeface.create("serif", Typeface.NORMAL)
+                includeFontPadding = true
+                setLineSpacing(4f, 1.08f)
             }
             detailPanel.addView(detail, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(detailPanel, LinearLayout.LayoutParams(-1, -2).apply {
@@ -403,7 +408,12 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, cream, true).apply {
                 gravity = Gravity.CENTER
-                setLineSpacing(4f, 1.08f)
+                textDirection = View.TEXT_DIRECTION_RTL
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                // Font serif Android memakai fallback Arab Noto Naskh bila tersedia.
+                typeface = Typeface.create("serif", Typeface.NORMAL)
+                includeFontPadding = true
+                setLineSpacing(5f, 1.12f)
             }
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, cream).apply {
