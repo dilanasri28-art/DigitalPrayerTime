@@ -224,7 +224,7 @@ class MainActivity : Activity() {
             schedule.addView(countPanel, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 154).apply {
+            } else LinearLayout.LayoutParams(-1, 242).apply {
                 setMargins(0, 5, 0, 5)
             })
     
