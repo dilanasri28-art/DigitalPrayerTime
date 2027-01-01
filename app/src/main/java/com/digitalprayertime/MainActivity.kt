@@ -155,7 +155,7 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = if (isPhoneLayout) "Logo Mihrab HP" else "Logo Mihrab TV"
             }
-            dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 58, if (isPhoneLayout) 44 else 58))
+            dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 48, if (isPhoneLayout) 44 else 48))
             val brandTitle = text(
                 if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV • KONTER DIGITAL",
                 if (isPhoneLayout) 19f else 25f, Color.WHITE, true
@@ -164,7 +164,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 42))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 36))
             val brandTagline = text(
                 "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN",
                 if (isPhoneLayout) 9f else 12f, Color.WHITE, true
@@ -172,7 +172,7 @@ class MainActivity : Activity() {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 28))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 22))
 
             val hero = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -204,7 +204,7 @@ class MainActivity : Activity() {
                 else LinearLayout.LayoutParams(0, 145, 2.4f))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 155))
+            } else LinearLayout.LayoutParams(-1, 130))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -215,7 +215,7 @@ class MainActivity : Activity() {
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
-            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 92))
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 82))
             fastingInfo = text("SAHUR • --:--   IMSAK • --:--", if (isPhoneLayout) 13f else 15f, Color.WHITE, true).apply {
                 setShadowLayer(6f, 0f, 1f, Color.BLACK)
             }
@@ -466,7 +466,7 @@ class MainActivity : Activity() {
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 132).apply {
+            } else LinearLayout.LayoutParams(-1, 120).apply {
                 setMargins(0, 5, 0, 5)
             })
             setContentView(root)
