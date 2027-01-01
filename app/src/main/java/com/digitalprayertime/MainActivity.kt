@@ -495,7 +495,7 @@ class MainActivity : Activity() {
                 // menjadi bidang utama di tengah layar.
                 dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
             }
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 112).apply {
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 100).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
