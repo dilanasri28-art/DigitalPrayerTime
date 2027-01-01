@@ -242,7 +242,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(12, 8, 12, 8)
             }
-            countPanel.addView(text("MENUJU WAKTU SHALAT", 14f, gold, true).apply {
+            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true).apply {
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             })
             countdownName = text("", 14f, muted, true)
@@ -415,7 +415,7 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            detailPanel.addView(text("HADITS HARIAN", 12f, gold, true).apply {
+            detailPanel.addView(text("HADITS HARIAN", 16f, gold, true).apply {
                 gravity = Gravity.CENTER
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
@@ -439,7 +439,7 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            ayatPanel.addView(text("AYAT HARIAN", 12f, gold, true).apply {
+            ayatPanel.addView(text("AYAT HARIAN", 16f, gold, true).apply {
                 gravity = Gravity.CENTER
                 setShadowLayer(5f, 0f, 2f, Color.BLACK)
             }, LinearLayout.LayoutParams(-1, -2))
