@@ -182,7 +182,7 @@ class MainActivity : Activity() {
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 56))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 46))
             val brandTagline = text(
                 if (isPhoneLayout) "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN"
                 else "KONTER DIGITAL SIDRAP",
@@ -191,14 +191,14 @@ class MainActivity : Activity() {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 32))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 25))
 
             val hero = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
             }
             val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-            clock = text("--:--:--", if (isPhoneLayout) sixty() else 56f, Color.WHITE, true)
+            clock = text("--:--:--", if (isPhoneLayout) sixty() else 50f, Color.WHITE, true)
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
@@ -214,7 +214,7 @@ class MainActivity : Activity() {
             }
             if (!isPhoneLayout) {
                 location.addView(text("📍", 17f, Color.rgb(240, 68, 68), true))
-                location.addView(text("Lajonga, Panca Lautang", 14f, Color.WHITE, true))
+                location.addView(text("📍 Lajonga, Panca Lautang, Sidrap", 14f, Color.WHITE, true))
             } else {
                 location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
                     setShadowLayer(5f, 0f, 2f, Color.BLACK)
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
             hero.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 205))
+            } else LinearLayout.LayoutParams(-1, 220))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -284,7 +284,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 158,
                 if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(3, 2, 3, 2) })
     
@@ -495,7 +495,7 @@ class MainActivity : Activity() {
                 // menjadi bidang utama di tengah layar.
                 dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
             }
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 140).apply {
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 166).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
@@ -959,7 +959,7 @@ class MainActivity : Activity() {
         val now = Date()
         clock.text = SimpleDateFormat("HH:mm:ss", Locale("id", "ID")).format(now)
         val fridayLabel = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) " • الجُمُعَة (Jumu’ah)" else ""
-        date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel + " • " + city
+        date.text = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale("id", "ID")).format(now) + fridayLabel
         hijriDateText.text = hijriDate(now)
         val calNow = Calendar.getInstance()
         val t = prayerTimes(calNow)
