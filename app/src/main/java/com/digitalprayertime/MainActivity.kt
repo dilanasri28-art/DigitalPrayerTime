@@ -44,7 +44,8 @@ class MainActivity : Activity() {
     private lateinit var date: TextView
     private lateinit var hijriDateText: TextView
     private lateinit var qiyamTime: TextView
-    private lateinit var countdown: TextView
+    private lateinit var countdownName: TextView
+    private lateinit var countdownTime: TextView
     private lateinit var fastingInfo: TextView
     private lateinit var prayerModeOverlay: FrameLayout
     private lateinit var prayerRow: LinearLayout
@@ -209,8 +210,11 @@ class MainActivity : Activity() {
                 else LinearLayout.LayoutParams(0, -1, 2.2f))
             val countPanel = panel(Color.rgb(2, 28, 27))
             countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
-            countdown = text("", 27f, gold, true)
-            countPanel.addView(countdown)
+            countdownName = text("", 17f, muted, true)
+            countPanel.addView(countdownName)
+            countdownTime = text("--:--:--", 43f, cream, true)
+            countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
+            countPanel.addView(countdownTime)
             fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, muted, true)
             countPanel.addView(fastingInfo)
             qiyamTime = text("QIYAM • --:--", 18f, cream, true)
@@ -898,7 +902,8 @@ class MainActivity : Activity() {
         val remainingIqomah = iqomahEndMillis - nowMillis
         if (remainingIqomah > 0L) {
             val sec = (remainingIqomah / 1000L).toInt()
-            countdown.text = "MENUJU IQOMAH\\n%02d:%02d".format(sec / 60, sec % 60)
+            countdownName.text = "MENUJU IQOMAH"
+            countdownTime.text = "%02d:%02d".format(sec / 60, sec % 60)
         } else if (iqomahEndMillis > 0L) {
             p.edit().putBoolean("prayer_screen_mode", true).apply()
             val playedEnd = p.getLong("iqomah_audio_played_end", 0L)
@@ -906,9 +911,11 @@ class MainActivity : Activity() {
                 p.edit().putLong("iqomah_audio_played_end", iqomahEndMillis).apply()
                 playIqomahAudio()
             }
-            countdown.text = "WAKTUNYA\\nIQOMAH"
+            countdownName.text = "WAKTUNYA"
+            countdownTime.text = "IQOMAH"
         } else {
-            countdown.text = "%s\\n%02d:%02d:%02d".format(prayers[ix], seconds / 3600, (seconds / 60) % 60, seconds % 60)
+            countdownName.text = prayers[ix].uppercase(Locale("id", "ID"))
+            countdownTime.text = "%02d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
         }
         val prayerMode = p.getBoolean("prayer_screen_mode", false)
         prayerModeOverlay.visibility = if (prayerMode) View.VISIBLE else View.GONE
