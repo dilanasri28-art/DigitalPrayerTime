@@ -173,56 +173,61 @@ class MainActivity : Activity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = if (isPhoneLayout) "Logo Mihrab HP" else "Logo Mihrab TV"
             }
-            dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 48, if (isPhoneLayout) 44 else 48))
+            if (isPhoneLayout) {
+                dashboard.addView(brandMark, LinearLayout.LayoutParams(44, 44))
+            }
             val brandTitle = text(
-                if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV • KONTER DIGITAL",
+                if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV",
                 if (isPhoneLayout) 19f else 25f, Color.WHITE, true
             ).apply {
-                // Kontras langsung pada teks: tetap tanpa kotak/latar tambahan.
                 setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTitle,
                 LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 36))
             val brandTagline = text(
-                "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN",
-                if (isPhoneLayout) 9f else 12f, Color.WHITE, true
+                if (isPhoneLayout) "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN"
+                else "KONTER DIGITAL SIDRAP",
+                if (isPhoneLayout) 9f else 10f, Color.WHITE, true
             ).apply {
                 setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
             }
             dashboard.addView(brandTagline,
-                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 22))
+                LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 20))
 
             val hero = LinearLayout(this).apply {
-                orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val location = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(0, 0, 0, 0)
-                background = null
             }
-            location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
-                setShadowLayer(5f, 0f, 2f, Color.BLACK)
-            })
-            location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, cream).apply {
-                setShadowLayer(6f, 0f, 2f, Color.BLACK)
-            })
-            hero.addView(location, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
-                else LinearLayout.LayoutParams(0, 100, 1.1f))
             val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-            clock = text("--:--:--",  sixty(), Color.WHITE, true)
+            clock = text("--:--:--", if (isPhoneLayout) sixty() else 56f, Color.WHITE, true)
             center.addView(clock)
             date = text("", 18f, cream, true)
             center.addView(date)
             hijriDateText = text("", 14f, gold, true)
             center.addView(hijriDateText)
-            center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
-            hero.addView(center, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
-                else LinearLayout.LayoutParams(0, 145, 2.4f))
+            if (isPhoneLayout) center.addView(text("JADWAL SHALAT HARI INI", 13f, gold, true))
+            hero.addView(center, LinearLayout.LayoutParams(-1, -2))
+            val location = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, 0)
+                background = null
+            }
+            if (!isPhoneLayout) {
+                location.addView(text("📍", 11f, Color.rgb(240, 68, 68), true))
+                location.addView(text("Lajonga, Panca Lautang", 9f, Color.WHITE, false))
+            } else {
+                location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
+                    setShadowLayer(5f, 0f, 2f, Color.BLACK)
+                })
+                location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, cream).apply {
+                    setShadowLayer(6f, 0f, 2f, Color.BLACK)
+                })
+            }
+            hero.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 130))
+            } else LinearLayout.LayoutParams(-1, 112))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -241,11 +246,29 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(12, 8, 12, 8)
             }
-            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true))
+            fun infoHeading(symbol: String, label: String): LinearLayout =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    addView(text(symbol, 12f, Color.rgb(242, 201, 76), true))
+                    addView(text(label, 9f, Color.WHITE, true))
+                }
+            fun infoCardBackground(): GradientDrawable =
+                GradientDrawable().apply {
+                    setColor(Color.argb(166, 12, 35, 27))
+                    cornerRadius = 10f
+                    setStroke(1, Color.rgb(212, 175, 55))
+                }
+            if (!isPhoneLayout) {
+                countPanel.background = infoCardBackground()
+                countPanel.setPadding(4, 4, 4, 4)
+            }
+            countPanel.addView(if (isPhoneLayout) text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true)
+                else infoHeading("◷", "MENUJU WAKTU SHALAT"))
             countdownName = text("", 14f, muted, true)
             countdownName.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(countdownName)
-            countdownTime = text("--:--:--", 42f, cream, true)
+            countdownTime = text("--:--:--", if (isPhoneLayout) 42f else 23f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
             // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
@@ -254,8 +277,9 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
-            ).apply { setMargins(4, 2, 4, 5) })
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) 0f else 1f
+            ).apply { setMargins(3, 2, 3, 2) })
     
             val nav = FrameLayout(this).apply {
                 setBackgroundColor(Color.argb(205, 0, 8, 12))
@@ -351,15 +375,14 @@ class MainActivity : Activity() {
             }
             root.addView(nav, FrameLayout.LayoutParams(-1, -1))
             val menuToggle = Button(this).apply {
-                text = "☰  MENU"
-                textSize = 15f
+                text = if (isPhoneLayout) "☰  MENU" else "☰"
+                textSize = if (isPhoneLayout) 15f else 22f
                 isAllCaps = false
                 setTextColor(cream)
                 background = GradientDrawable().apply {
-                    setColors(intArrayOf(Color.rgb(35, 78, 106), Color.rgb(5, 34, 55)))
-                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
-                    cornerRadius = 18f
-                    setStroke(1, gold)
+                    setColor(if (isPhoneLayout) Color.rgb(5, 34, 55) else Color.argb(166, 12, 35, 27))
+                    cornerRadius = 12f
+                    setStroke(1, if (isPhoneLayout) gold else Color.rgb(212, 175, 55))
                 }
                 setOnClickListener {
                     nav.visibility = if (nav.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -371,9 +394,9 @@ class MainActivity : Activity() {
                 }
             }
             root.addView(menuToggle, FrameLayout.LayoutParams(
-                if (isPhoneLayout) 124 else 150, if (isPhoneLayout) 48 else 58,
-                Gravity.BOTTOM or Gravity.END).apply {
-                setMargins(0, 0, if (isPhoneLayout) 12 else 24, 12)
+                if (isPhoneLayout) 124 else 48, if (isPhoneLayout) 48 else 48,
+                if (isPhoneLayout) Gravity.BOTTOM or Gravity.END else Gravity.TOP or Gravity.END).apply {
+                setMargins(0, if (isPhoneLayout) 0 else 12, if (isPhoneLayout) 12 else 20, 12)
             })
             prayerModeOverlay = FrameLayout(this).apply {
                 setBackgroundColor(Color.rgb(1, 3, 3))
@@ -409,7 +432,12 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            detailPanel.addView(text("HADITS HARIAN", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
+            if (!isPhoneLayout) {
+                detailPanel.background = infoCardBackground()
+                detailPanel.setPadding(4, 4, 4, 4)
+            }
+            detailPanel.addView(if (isPhoneLayout) text("HADITS HARIAN", 16f, Color.WHITE, true)
+                else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
                 textSize = if (isPhoneLayout) 10.5f else 12f
@@ -430,7 +458,12 @@ class MainActivity : Activity() {
                 background = null
                 setPadding(0, 0, 0, 0)
             }
-            ayatPanel.addView(text("AYAT HARIAN", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
+            if (!isPhoneLayout) {
+                ayatPanel.background = infoCardBackground()
+                ayatPanel.setPadding(4, 4, 4, 4)
+            }
+            ayatPanel.addView(if (isPhoneLayout) text("AYAT HARIAN", 16f, Color.WHITE, true)
+                else infoHeading("۞", "AYAT HARIAN"), LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
@@ -468,13 +501,20 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
-            ).apply { setMargins(4, 2, 4, 5) })
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) 0f else 2f
+            ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
             infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, -2, if (isPhoneLayout) 0f else 1f
-            ).apply { setMargins(4, 2, 4, 5) })
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, -2).apply {
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) 0f else 3f
+            ).apply { setMargins(3, 2, 3, 2) })
+            if (!isPhoneLayout) {
+                // Ruang berbobot ini sengaja dibiarkan terbuka agar wallpaper
+                // menjadi bidang utama di tengah layar.
+                dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
+            }
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 100).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
