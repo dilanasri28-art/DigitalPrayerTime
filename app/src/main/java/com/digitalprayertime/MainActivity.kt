@@ -487,7 +487,7 @@ class MainActivity : Activity() {
             ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
             infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
                 if (isPhoneLayout) 0f else 3f
             ).apply { setMargins(3, 2, 3, 2) })
             if (!isPhoneLayout) {
