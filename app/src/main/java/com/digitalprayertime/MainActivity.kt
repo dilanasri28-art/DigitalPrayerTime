@@ -1071,8 +1071,13 @@ class MainActivity : Activity() {
                     textSize = 8f; gravity = Gravity.CENTER; setTextColor(gold)
                 })
             } else {
+                val arabicName = listOf("الفَجْر", "الشُّرُوق", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء")[index]
                 card.addView(TextView(this).apply {
-                    text = name; textSize = 12f; gravity = Gravity.CENTER
+                    text = arabicName; textSize = 11f; gravity = Gravity.CENTER
+                    setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                })
+                card.addView(TextView(this).apply {
+                    text = name; textSize = 11f; gravity = Gravity.CENTER
                     setTextColor(cream); setTypeface(null, Typeface.BOLD)
                 })
                 card.addView(TextView(this).apply {
@@ -1085,7 +1090,7 @@ class MainActivity : Activity() {
                 setMargins(if (phoneLayout) 2 else 4, 2, if (phoneLayout) 2 else 4, 2)
             })
         }
-        fun fastingCard(icon: String, label: String, time: Int): LinearLayout {
+        fun fastingCard(arabicLabel: String, label: String, time: Int): LinearLayout {
             return LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -1097,16 +1102,21 @@ class MainActivity : Activity() {
                 }
                 elevation = 3f
                 setPadding(2, 5, 2, 5)
-                addView(TextView(this@MainActivity).apply {
-                    text = icon
-                    textSize = if (phoneLayout) 17f else 19f
-                    gravity = Gravity.CENTER
-                    setTextColor(gold)
-                    setShadowLayer(5f, 0f, 1f, Color.BLACK)
-                })
+                if (phoneLayout) {
+                    addView(TextView(this@MainActivity).apply {
+                        text = if (label == "QIYAM") "🕌" else "🍽️"
+                        textSize = 17f; gravity = Gravity.CENTER; setTextColor(gold)
+                    })
+                } else {
+                    addView(TextView(this@MainActivity).apply {
+                        text = arabicLabel
+                        textSize = 11f; gravity = Gravity.CENTER
+                        setTextColor(gold); setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                    })
+                }
                 addView(TextView(this@MainActivity).apply {
                     text = label
-                    textSize = if (phoneLayout) 9f else 10f
+                    textSize = if (phoneLayout) 9f else 11f
                     gravity = Gravity.CENTER
                     setTextColor(cream)
                     setTypeface(null, Typeface.BOLD)
@@ -1122,8 +1132,8 @@ class MainActivity : Activity() {
                 })
             }
         }
-        val qiyamCard = fastingCard("🕌", "QIYAM", qiyamMinute.toInt())
-        val sahurCard = fastingCard("🍽️", "SAHUR", sahurMinute)
+        val qiyamCard = fastingCard("قِيَامُ اللَّيْلِ", "QIYAM", qiyamMinute.toInt())
+        val sahurCard = fastingCard("السُّحُور", "SAHUR", sahurMinute)
         if (phoneLayout) {
             val fastingLine = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
