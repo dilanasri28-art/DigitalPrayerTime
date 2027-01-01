@@ -1062,8 +1062,14 @@ class MainActivity : Activity() {
             return LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = null
-                setPadding(1, 2, 1, 2)
+                background = GradientDrawable().apply {
+                    setColors(intArrayOf(Color.rgb(15, 48, 70), Color.rgb(4, 22, 35)))
+                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                    cornerRadius = 14f
+                    setStroke(1, Color.rgb(75, 111, 137))
+                }
+                elevation = 3f
+                setPadding(2, 5, 2, 5)
                 addView(TextView(this@MainActivity).apply {
                     text = icon
                     textSize = if (phoneLayout) 17f else 19f
