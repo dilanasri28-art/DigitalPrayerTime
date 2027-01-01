@@ -37,8 +37,8 @@ import kotlin.math.*
 class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private val p by lazy { getSharedPreferences("mihrab", MODE_PRIVATE) }
-    private var lat = -4.045
-    private var lon = 119.884
+    private var lat = -4.05962
+    private var lon = 119.87898
     private var city = "Lajonga"
     private lateinit var clock: TextView
     private lateinit var date: TextView
@@ -82,15 +82,17 @@ class MainActivity : Activity() {
             // Load persisted values only after the Activity has an attached context.
             iqomahEndMillis = p.getLong("iqomah_end", 0L)
             iqomahDurationMinutes = p.getInt("iqomah_minutes", 10)
-            lat = p.getString("lat", "-4.045")!!.toDoubleOrNull() ?: -4.045
-            lon = p.getString("lon", "119.884")!!.toDoubleOrNull() ?: 119.884
+            lat = p.getString("lat", "-4.05962")!!.toDoubleOrNull() ?: -4.05962
+            lon = p.getString("lon", "119.87898")!!.toDoubleOrNull() ?: 119.87898
             city = p.getString("city", "Lajonga") ?: "Lajonga"
-            // Migrate the app's former built-in Makassar defaults to Lajonga.
-            if (city.equals("Makassar", ignoreCase = true) &&
-                abs(lat - (-5.1477)) < 0.0002 && abs(lon - 119.4327) < 0.0002) {
-                lat = -4.045
-                lon = 119.884
-                city = "Lajonga"
+            // Migrate older built-in coordinates to the mapped Lajonga village centre.
+            if ((city.equals("Makassar", ignoreCase = true) &&
+                    abs(lat - (-5.1477)) < 0.0002 && abs(lon - 119.4327) < 0.0002) ||
+                (city.equals("Lajonga", ignoreCase = true) &&
+                    abs(lat - (-4.045)) < 0.0002 && abs(lon - 119.884) < 0.0002)) {
+                lat = -4.05962
+                lon = 119.87898
+                city = "Lajonga, Panca Lautang, Sidrap"
                 p.edit().putString("lat", "$lat").putString("lon", "$lon")
                     .putString("city", city).apply()
             }
@@ -802,9 +804,18 @@ class MainActivity : Activity() {
 
     private fun locationDialog() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20, 8, 20, 8) }
-        val c = EditText(this).apply { hint = "Nama kota"; setText(city) }
+        val c = EditText(this).apply { hint = "Nama lokasi"; setText(city) }
         val a = EditText(this).apply { hint = "Lintang"; setText(lat.toString()); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED }
         val o = EditText(this).apply { hint = "Bujur"; setText(lon.toString()); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED }
+        box.addView(Button(this).apply {
+            text = "GUNAKAN DESA LAJONGA • SIDRAP"
+            isAllCaps = false
+            setOnClickListener {
+                c.setText("Lajonga, Panca Lautang, Sidrap")
+                a.setText("-4.05962")
+                o.setText("119.87898")
+            }
+        })
         box.addView(c); box.addView(a); box.addView(o)
         AlertDialog.Builder(this).setTitle("Atur lokasi").setView(box)
             .setNegativeButton("Batal", null).setPositiveButton("Simpan") { _, _ ->
