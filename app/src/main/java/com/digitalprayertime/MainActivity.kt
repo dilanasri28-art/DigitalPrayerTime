@@ -178,10 +178,18 @@ class MainActivity : Activity() {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            val location = panel(Color.rgb(7, 30, 40))
-            location.addView(text("⌖  LOKASI", 15f, gold, true))
-            location.addView(text(city, 17f, cream, true))
-            location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, muted))
+            val location = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, 0)
+                background = null
+            }
+            location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
+                setShadowLayer(5f, 0f, 2f, Color.BLACK)
+            })
+            location.addView(text("%.4f° LS  •  %.4f° BT".format(Locale.US, lat, lon), 12f, cream).apply {
+                setShadowLayer(4f, 0f, 2f, Color.BLACK)
+            })
             hero.addView(location, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2)
                 else LinearLayout.LayoutParams(0, 100, 1.1f))
             val center = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
@@ -210,22 +218,28 @@ class MainActivity : Activity() {
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
             schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, 92))
-            val countPanel = panel(Color.rgb(2, 28, 27))
-            countPanel.addView(text("MENUJU WAKTU SHALAT", 16f, gold, true))
-            countdownName = text("", 15f, muted, true)
-            countPanel.addView(countdownName)
-            countdownTime = text("--:--:--", 48f, cream, true)
-            countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
-            countPanel.addView(countdownTime)
-            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, muted, true)
-            countPanel.addView(fastingInfo)
-            qiyamTime = text("QIYAM • --:--", 15f, cream, true)
-            countPanel.addView(qiyamTime)
-            schedule.addView(countPanel, LinearLayout.LayoutParams(-1, -2))
+            fastingInfo = text("SAHUR • --:--   IMSAK • --:--", 12f, cream, true).apply {
+                setShadowLayer(3f, 0f, 1f, Color.BLACK)
+            }
+            schedule.addView(fastingInfo, LinearLayout.LayoutParams(-1, 30))
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 242).apply {
+            } else LinearLayout.LayoutParams(-1, 132).apply {
                 setMargins(0, 5, 0, 5)
+            })
+
+            // Hitung mundur berdiri terpisah dari panel jadwal shalat.
+            val countPanel = panel(Color.rgb(2, 28, 27))
+            countPanel.addView(text("MENUJU WAKTU SHALAT", 14f, gold, true))
+            countdownName = text("", 14f, muted, true)
+            countPanel.addView(countdownName)
+            countdownTime = text("--:--:--", 42f, cream, true)
+            countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
+            countPanel.addView(countdownTime)
+            qiyamTime = text("QIYAM • --:--", 13f, cream, true)
+            countPanel.addView(qiyamTime)
+            dashboard.addView(countPanel, LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(0, 2, 0, 5)
             })
     
             val nav = FrameLayout(this).apply {
@@ -378,14 +392,18 @@ class MainActivity : Activity() {
             }
             root.addView(prayerModeOverlay, FrameLayout.LayoutParams(-1, -1))
     
-            // Dua bingkai harian terpisah, memanjang selebar layar agar seluruh teks terbaca.
-            detailPanel = panel(Color.rgb(5, 28, 43), Color.rgb(91, 145, 169))
-            detailPanel.orientation = LinearLayout.VERTICAL
-            detailPanel.gravity = Gravity.CENTER
+            // Hadits tanpa bingkai; teks langsung di atas wallpaper dengan bayangan kontras.
+            detailPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = null
+                setPadding(0, 0, 0, 0)
+            }
             detailPanel.addView(text("HADITS HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(-1, -2))
-            detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, cream).apply {
+            detail = text(dailyHadithForToday().display, if (isPhoneLayout) 11f else 13f, Color.WHITE).apply {
+                setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
                 textDirection = View.TEXT_DIRECTION_FIRST_STRONG
@@ -399,14 +417,18 @@ class MainActivity : Activity() {
                 setMargins(0, 10, 0, 0)
             })
 
-            val ayatPanel = panel(Color.rgb(5, 39, 39), Color.rgb(104, 157, 139))
-            ayatPanel.orientation = LinearLayout.VERTICAL
-            ayatPanel.gravity = Gravity.CENTER
+            val ayatPanel = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = null
+                setPadding(0, 0, 0, 0)
+            }
             ayatPanel.addView(text("AYAT HARIAN", 12f, gold, true).apply {
                 gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(-1, -2))
             val initialAyat = dailyAyatForToday()
-            dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, cream, true).apply {
+            dailyAyatArabicView = text(initialAyat.arabic, if (isPhoneLayout) 16f else 19f, Color.WHITE, true).apply {
+                setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
                 textDirection = View.TEXT_DIRECTION_RTL
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -416,12 +438,14 @@ class MainActivity : Activity() {
                 setLineSpacing(5f, 1.12f)
             }
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, cream).apply {
+            dailyAyatTranslationView = text(initialAyat.translation, if (isPhoneLayout) 12f else 14f, Color.WHITE).apply {
+                setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
                 setLineSpacing(3f, 1.08f)
             }
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
-            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 10f else 11f, gold, true).apply {
+            dailyAyatSourceView = text(initialAyat.source, if (isPhoneLayout) 10f else 11f, Color.WHITE, true).apply {
+                setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 gravity = Gravity.CENTER
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
