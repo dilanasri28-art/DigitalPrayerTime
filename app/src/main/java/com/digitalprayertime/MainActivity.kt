@@ -156,9 +156,22 @@ class MainActivity : Activity() {
                 contentDescription = if (isPhoneLayout) "Logo Mihrab HP" else "Logo Mihrab TV"
             }
             dashboard.addView(brandMark, LinearLayout.LayoutParams(if (isPhoneLayout) 44 else 58, if (isPhoneLayout) 44 else 58))
-            dashboard.addView(text(if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV • KONTER DIGITAL", if (isPhoneLayout) 19f else 25f, gold, true),
+            val brandTitle = text(
+                if (isPhoneLayout) "MIHRAB HP • KONTER DIGITAL" else "MIHRAB TV • KONTER DIGITAL",
+                if (isPhoneLayout) 19f else 25f, Color.WHITE, true
+            ).apply {
+                // Kontras langsung pada teks: tetap tanpa kotak/latar tambahan.
+                setShadowLayer(5f, 0f, 2f, Color.rgb(0, 20, 38))
+            }
+            dashboard.addView(brandTitle,
                 LinearLayout.LayoutParams(-1, if (isPhoneLayout) 34 else 42))
-            dashboard.addView(text("WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN", if (isPhoneLayout) 9f else 12f, muted),
+            val brandTagline = text(
+                "WAKTU ADZAN MENJADI PENGINGAT • SHALAT MENJADI KEUTAMAAN",
+                if (isPhoneLayout) 9f else 12f, Color.WHITE, true
+            ).apply {
+                setShadowLayer(4f, 0f, 2f, Color.rgb(0, 20, 38))
+            }
+            dashboard.addView(brandTagline,
                 LinearLayout.LayoutParams(-1, if (isPhoneLayout) 25 else 28))
 
             val hero = LinearLayout(this).apply {
