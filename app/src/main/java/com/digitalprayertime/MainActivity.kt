@@ -272,10 +272,10 @@ class MainActivity : Activity() {
             }
             countPanel.addView(if (isPhoneLayout) text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true)
                 else infoHeading("◷", "MENUJU SHALAT"))
-            countdownName = text("", 16f, muted, true)
+            countdownName = text("", 17f, muted, true)
             countdownName.setShadowLayer(5f, 0f, 2f, Color.BLACK)
             countPanel.addView(countdownName)
-            countdownTime = text("--:--:--", if (isPhoneLayout) 42f else 27f, cream, true)
+            countdownTime = text("--:--:--", if (isPhoneLayout) 42f else 30f, cream, true)
             countdownTime.setShadowLayer(3f, 0f, 2f, Color.argb(100, 0, 0, 0))
             countPanel.addView(countdownTime)
             // Tiga kolom informasi sejajar: hitung mundur, ayat, lalu hadits.
@@ -284,7 +284,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 94,
                 if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(3, 2, 3, 2) })
     
@@ -421,7 +421,7 @@ class MainActivity : Activity() {
                 else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 10.5f else 12f
+                textSize = if (isPhoneLayout) 10.5f else 14f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 16f
+                textSize = if (isPhoneLayout) 14f else 19f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -463,7 +463,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 12f
+                textSize = if (isPhoneLayout) 11f else 14f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -473,7 +473,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatSourceView = OutlineTextView(this).apply {
                 text = initialAyat.source
-                textSize = if (isPhoneLayout) 7.5f else 9.5f
+                textSize = if (isPhoneLayout) 7.5f else 10.5f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -495,7 +495,7 @@ class MainActivity : Activity() {
                 // menjadi bidang utama di tengah layar.
                 dashboard.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
             }
-            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 100).apply {
+            dashboard.addView(infoColumns, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 112).apply {
                 setMargins(0, 2, 0, 5)
             })
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
