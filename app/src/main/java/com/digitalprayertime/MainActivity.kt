@@ -87,9 +87,9 @@ class MainActivity : Activity() {
     private var remoteServer: NanoHTTPD? = null
     private val remotePin by lazy { (100000 + SecureRandom().nextInt(900000)).toString() }
     private val hideFloatingMenu = Runnable { floatingMenu?.visibility = View.GONE }
-    private val gold = Color.rgb(180, 215, 238)
-    private val cream = Color.rgb(241, 247, 252)
-    private val muted = Color.rgb(166, 192, 211)
+    private val gold = Color.rgb(189, 165, 116)
+    private val cream = Color.rgb(245, 242, 234)
+    private val muted = Color.rgb(200, 197, 187)
     private val tick = object : Runnable {
         override fun run() { updateClock(); h.postDelayed(this, 1000) }
     }
@@ -237,7 +237,15 @@ class MainActivity : Activity() {
             }
             prayerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
             schedule.orientation = LinearLayout.VERTICAL
-            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 82))
+            if (!isPhoneLayout) {
+                schedule.background = GradientDrawable().apply {
+                    setColor(Color.argb(218, 16, 37, 31))
+                    cornerRadius = 12f
+                    setStroke(1, Color.rgb(189, 165, 116))
+                }
+                schedule.setPadding(4, 3, 4, 3)
+            }
+            schedule.addView(prayerRow, LinearLayout.LayoutParams(-1, if (isPhoneLayout) -2 else 68))
 
             // Hitung mundur berdiri terpisah dari panel jadwal shalat.
             val countPanel = LinearLayout(this).apply {
@@ -254,13 +262,13 @@ class MainActivity : Activity() {
                 }
             fun infoCardBackground(): GradientDrawable =
                 GradientDrawable().apply {
-                    setColor(Color.argb(166, 12, 35, 27))
+                    setColor(Color.argb(190, 16, 37, 31))
                     cornerRadius = 10f
-                    setStroke(1, Color.rgb(212, 175, 55))
+                    setStroke(1, Color.rgb(189, 165, 116))
                 }
             if (!isPhoneLayout) {
                 countPanel.background = infoCardBackground()
-                countPanel.setPadding(4, 4, 4, 4)
+                countPanel.setPadding(3, 2, 3, 2)
             }
             countPanel.addView(if (isPhoneLayout) text("MENUJU WAKTU SHALAT", 16f, Color.WHITE, true)
                 else infoHeading("◷", "MENUJU WAKTU SHALAT"))
@@ -276,7 +284,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             }
             infoColumns.addView(countPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
                 if (isPhoneLayout) 0f else 1f
             ).apply { setMargins(3, 2, 3, 2) })
     
@@ -413,7 +421,7 @@ class MainActivity : Activity() {
                 else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 10.5f else 12f
+                textSize = if (isPhoneLayout) 10.5f else 10.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -440,7 +448,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 16f
+                textSize = if (isPhoneLayout) 14f else 14f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -455,7 +463,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 12.5f
+                textSize = if (isPhoneLayout) 11f else 10.5f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -474,12 +482,12 @@ class MainActivity : Activity() {
             }
             ayatPanel.addView(dailyAyatSourceView, LinearLayout.LayoutParams(-1, -2))
             infoColumns.addView(ayatPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
                 if (isPhoneLayout) 0f else 2f
             ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
             infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 100,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 82,
                 if (isPhoneLayout) 0f else 3f
             ).apply { setMargins(3, 2, 3, 2) })
             if (!isPhoneLayout) {
@@ -493,7 +501,7 @@ class MainActivity : Activity() {
             // Panel jadwal shalat ditempatkan di bawah tiga kolom informasi.
             dashboard.addView(schedule, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 5, 0, 5)
-            } else LinearLayout.LayoutParams(-1, 120).apply {
+            } else LinearLayout.LayoutParams(-1, 82).apply {
                 setMargins(0, 5, 0, 5)
             })
             setContentView(root)
@@ -1039,9 +1047,9 @@ class MainActivity : Activity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
-                    setColors(if (index == ids[ix]) intArrayOf(Color.rgb(34, 83, 116), Color.rgb(8, 39, 64)) else intArrayOf(Color.rgb(13, 37, 53), Color.rgb(4, 22, 35)))
+                    setColors(if (index == ids[ix]) intArrayOf(Color.rgb(35, 72, 57), Color.rgb(16, 37, 31)) else intArrayOf(Color.rgb(25, 55, 45), Color.rgb(16, 37, 31)))
                     orientation = GradientDrawable.Orientation.TOP_BOTTOM
-                    cornerRadius = 14f; setStroke(1, if (index == ids[ix]) gold else Color.rgb(75, 111, 137))
+                    cornerRadius = 14f; setStroke(1, if (index == ids[ix]) gold else Color.rgb(91, 113, 98))
                 }
                 setPadding(2, 5, 2, 5)
             }
@@ -1071,10 +1079,10 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
-                    setColors(intArrayOf(Color.rgb(15, 48, 70), Color.rgb(4, 22, 35)))
+                    setColors(intArrayOf(Color.rgb(25, 55, 45), Color.rgb(16, 37, 31)))
                     orientation = GradientDrawable.Orientation.TOP_BOTTOM
                     cornerRadius = 14f
-                    setStroke(1, Color.rgb(75, 111, 137))
+                    setStroke(1, Color.rgb(189, 165, 116))
                 }
                 elevation = 3f
                 setPadding(2, 5, 2, 5)
