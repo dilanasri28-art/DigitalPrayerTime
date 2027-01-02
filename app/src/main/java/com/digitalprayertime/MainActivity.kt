@@ -487,7 +487,7 @@ class MainActivity : Activity() {
                 text = initialAyat.source
                 textSize = if (isPhoneLayout) 7.5f else 10f
                 setTextColor(Color.WHITE)
-                setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
+                typeface = Typeface.create("sans-serif", Typeface.ITALIC)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
                 setPadding(2, 0, 2, 0)
@@ -1595,6 +1595,12 @@ class MainActivity : Activity() {
         val sourceStart = translationEnd + 1
         styled.setSpan(
             android.text.style.RelativeSizeSpan(0.65f),
+            sourceStart,
+            display.length,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        styled.setSpan(
+            android.text.style.StyleSpan(Typeface.ITALIC),
             sourceStart,
             display.length,
             android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
