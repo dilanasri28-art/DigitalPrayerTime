@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             val originalStroke = paint.strokeWidth
             paint.clearShadowLayer()
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 1.6f
+            paint.strokeWidth = 1.1f
             paint.color = Color.BLACK
             super.onDraw(canvas)
             paint.style = Paint.Style.FILL
