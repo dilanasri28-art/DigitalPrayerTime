@@ -96,6 +96,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Mihrab Sidrap always displays local WITA, independent of TV/emulator timezone.
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Makassar"))
         try {
             // Load persisted values only after the Activity has an attached context.
             iqomahEndMillis = p.getLong("iqomah_end", 0L)
@@ -493,7 +495,7 @@ class MainActivity : Activity() {
             ).apply { setMargins(3, 2, 3, 2) })
             // Urutan kolom: hitung mundur, ayat, lalu hadits.
             infoColumns.addView(detailPanel, LinearLayout.LayoutParams(
-                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 132,
+                if (isPhoneLayout) -1 else 0, if (isPhoneLayout) -2 else 170,
                 if (isPhoneLayout) 0f else 3f
             ).apply { setMargins(3, 2, 3, 2) })
             if (!isPhoneLayout) {
