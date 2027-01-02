@@ -265,8 +265,12 @@ class MainActivity : Activity() {
                 LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
-                    addView(text(symbol, 15f, Color.rgb(242, 201, 76), true))
-                    addView(text(label, if (isPhoneLayout) 11f else 14f, Color.WHITE, true))
+                    addView(text(symbol, 15f, Color.rgb(242, 201, 76), false))
+                    addView(text(label, if (isPhoneLayout) 11f else 14f, Color.WHITE, false).apply {
+                        // Judul kapital tetap tegas, tetapi tidak terlalu berat atau rapat.
+                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        letterSpacing = 0.035f
+                    })
                 }
             fun infoCardBackground(): GradientDrawable =
                 GradientDrawable().apply {
@@ -483,7 +487,7 @@ class MainActivity : Activity() {
                 text = initialAyat.source
                 textSize = if (isPhoneLayout) 7.5f else 11.5f
                 setTextColor(Color.WHITE)
-                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
                 setPadding(2, 0, 2, 0)
