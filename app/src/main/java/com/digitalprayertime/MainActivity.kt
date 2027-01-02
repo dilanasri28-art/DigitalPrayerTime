@@ -213,8 +213,14 @@ class MainActivity : Activity() {
                 background = null
             }
             if (!isPhoneLayout) {
-                location.addView(text("📍", 17f, Color.rgb(240, 68, 68), true))
-                location.addView(text("Lajonga, Panca Lautang, Sidrap", 14f, Color.WHITE, true))
+                location.minimumHeight = 38
+                location.addView(text("📍", 22f, Color.rgb(255, 45, 45), true).apply {
+                    includeFontPadding = true
+                    setShadowLayer(4f, 0f, 1f, Color.BLACK)
+                }, LinearLayout.LayoutParams(-2, 36))
+                location.addView(text("Lajonga, Panca Lautang", 16f, Color.WHITE, true).apply {
+                    setShadowLayer(4f, 0f, 2f, Color.BLACK)
+                }, LinearLayout.LayoutParams(-2, 36))
             } else {
                 location.addView(text("⌖  $city", 17f, Color.WHITE, true).apply {
                     setShadowLayer(5f, 0f, 2f, Color.BLACK)
@@ -1030,7 +1036,7 @@ class MainActivity : Activity() {
             countdownName.text = "WAKTUNYA"
             countdownTime.text = "IQOMAH"
         } else {
-            countdownName.text = "MENUJU ${prayers[ix]}"
+            countdownName.text = prayers[ix]
             countdownTime.text = "%02d:%02d:%02d".format(
                 seconds / 3600, (seconds % 3600) / 60, seconds % 60
             )
