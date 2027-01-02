@@ -460,7 +460,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 20f
+                textSize = if (isPhoneLayout) 14f else 17.5f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -475,7 +475,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 14f
+                textSize = if (isPhoneLayout) 11f else 12f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
@@ -485,7 +485,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatTranslationView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatSourceView = OutlineTextView(this).apply {
                 text = initialAyat.source
-                textSize = if (isPhoneLayout) 7.5f else 11.5f
+                textSize = if (isPhoneLayout) 7.5f else 10f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
                 gravity = Gravity.CENTER
