@@ -1535,7 +1535,16 @@ class MainActivity : Activity() {
             month = (mm - 1).toInt()
             year = (30 * n + j - 30).toInt()
         }
-        return "$day ${months[month.coerceIn(0, 11)]} $year H"
+        val moonPhase = when (day) {
+            in 1..5 -> "🌒"       // Sabit muda
+            in 6..8 -> "🌓"       // Perbani awal
+            in 9..13 -> "🌔"      // Menjelang purnama
+            in 14..16 -> "🌕"     // Purnama
+            in 17..21 -> "🌖"     // Setelah purnama
+            in 22..24 -> "🌗"     // Perbani akhir
+            else -> "🌘"          // Sabit tua
+        }
+        return "$moonPhase  $day ${months[month.coerceIn(0, 11)]} $year H"
     }
 
     private fun prayerTimes(c: Calendar): List<Double> {
