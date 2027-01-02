@@ -232,7 +232,7 @@ class MainActivity : Activity() {
             center.addView(location, LinearLayout.LayoutParams(-1, -2))
             dashboard.addView(hero, if (isPhoneLayout) LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(0, 8, 0, 8)
-            } else LinearLayout.LayoutParams(-1, 250))
+            } else LinearLayout.LayoutParams(-1, 300))
 
             val schedule = LinearLayout(this).apply {
                 orientation = if (isPhoneLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
@@ -427,7 +427,7 @@ class MainActivity : Activity() {
                 else infoHeading("▤", "HADITS HARIAN"), LinearLayout.LayoutParams(-1, -2))
             detail = OutlineTextView(this).apply {
                 text = styledDailyHadithDisplay()
-                textSize = if (isPhoneLayout) 10.5f else 15.5f
+                textSize = if (isPhoneLayout) 10.5f else 14f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 // Biarkan algoritma bidi menangani baris Arab dan Indonesia secara terpisah.
@@ -454,7 +454,7 @@ class MainActivity : Activity() {
             val initialAyat = dailyAyatForToday()
             dailyAyatArabicView = OutlineTextView(this).apply {
                 text = initialAyat.arabic
-                textSize = if (isPhoneLayout) 14f else 22f
+                textSize = if (isPhoneLayout) 14f else 20f
                 setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -469,7 +469,7 @@ class MainActivity : Activity() {
             ayatPanel.addView(dailyAyatArabicView, LinearLayout.LayoutParams(-1, -2))
             dailyAyatTranslationView = OutlineTextView(this).apply {
                 text = initialAyat.translation
-                textSize = if (isPhoneLayout) 11f else 15.5f
+                textSize = if (isPhoneLayout) 11f else 14f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
