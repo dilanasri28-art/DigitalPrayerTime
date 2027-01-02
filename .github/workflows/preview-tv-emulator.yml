@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Enable KVM
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=/dev/kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
@@ -55,12 +55,12 @@ jobs:
           profile: tv_1080p
           disable-animations: true
           script: |
-            adb root
             adb wait-for-device
-            adb shell setprop persist.sys.timezone Asia/Makassar
-            adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED --es time-zone Asia/Makassar
+            adb shell settings put global auto_time_zone 0
+            adb shell settings put global time_zone Asia/Makassar
             adb install -r app/build/outputs/apk/tv/debug/app-tv-debug.apk
-            adb shell am start -n com.digitalprayertime/.MainActivity
+            adb shell am force-stop com.digitalprayertime
+            adb shell am start -W -n com.digitalprayertime/.MainActivity
             sleep 30
             adb exec-out screencap -p > Mihrab-TV-Emulator-Preview.png
             test -s Mihrab-TV-Emulator-Preview.png
